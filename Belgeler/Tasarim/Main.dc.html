@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>DriveFlow giriş</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F7FC}
+a{color:#1859D6}a:hover{color:#0F44A8}
+.rr-input:focus{outline:3px solid #9CC0F5;outline-offset:1px;border-color:#1859D6}
+</style>
+</helmet>
+<div style="min-height: 800px; display: flex; flex-wrap: wrap; font-family: Inter, 'Segoe UI', system-ui, sans-serif; color: #0F1B2D; background: #F4F7FC">
+
+  <section style="flex: 1 1 560px; min-width: 0; min-height: 560px; position: relative; overflow: hidden; background: #0A2540; color: #FFFFFF">
+    <img src="/_blob/44b16c8b1b1bc45090617c3733f45963" alt="Alacakaranlıkta kıyı yolunda gümüş bir sedan" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; display: block">
+    <div style="position: relative; height: 100%; min-height: 560px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <img src="/_blob/c6e17c8037feb414e11d422cfb45333b" alt="DriveFlow" style="height: 72px; width: auto; display: block">
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 14px; max-width: 440px; margin-bottom: auto">
+        <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 48px; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em">Yolculuk burada başlar.</h1>
+        <p style="margin: 0; font-size: 17px; line-height: 1.55; color: #D3E0F2">Aracını seç, tarihlerini belirle ve kiralamanı tek ekrandan yönet.</p>
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; font-weight: 600">
+        <span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #0A2540; color: #FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8DB4F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>İstanbul · Ankara</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #0A2540; color: #FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8DB4F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>1–60 gün kiralama</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="flex: 1 1 480px; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 48px 24px; box-sizing: border-box">
+    <form style="width: 100%; max-width: 420px; background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 20px; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 20px 48px rgba(10,37,64,0.08)">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.01em; color: #0A2540">Hoş geldiniz</h2>
+        <p style="margin: 0; font-size: 15px; color: #4D5D75">Kiralama işlemlerinize devam etmek için giriş yapın.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="eposta" style="font-size: 14px; font-weight: 600">E-posta adresi</label>
+        <input id="eposta" class="rr-input" type="email" placeholder="ornek@rotarent.test" style="height: 48px; border: 1px solid #C4D3EA; border-radius: 12px; padding: 0 14px; font: inherit; font-size: 15px; color: #0F1B2D; background: #FFFFFF">
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <label for="parola" style="font-size: 14px; font-weight: 600">Parola</label>
+          <a href="#" style="font-size: 14px; font-weight: 600; text-decoration: none">Parolamı unuttum</a>
+        </div>
+        <input id="parola" class="rr-input" type="password" placeholder="••••••••" style="height: 48px; border: 1px solid #C4D3EA; border-radius: 12px; padding: 0 14px; font: inherit; font-size: 15px; color: #0F1B2D; background: #FFFFFF">
+        <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #4D5D75"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #1859D6">Parolayı göster</label>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <button type="button" style="height: 50px; border: 0; border-radius: 12px; background: #1859D6; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Giriş yap</button>
+        <button type="button" style="height: 50px; border: 1px solid #C4D3EA; border-radius: 12px; background: #FFFFFF; color: #0A2540; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Yeni hesap oluştur</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 18px; border-top: 1px solid #E3EBF7">
+        <span style="font-size: 12px; font-weight: 700; color: #4D5D75; text-transform: uppercase; letter-spacing: 0.06em">Örnek hesaplarla dene</span>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <button type="button" style="height: 44px; border: 0; border-radius: 10px; background: #EEF4FD; color: #0F44A8; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Üye demosu</button>
+          <button type="button" style="height: 44px; border: 0; border-radius: 10px; background: #EEF4FD; color: #0F44A8; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Yönetici demosu</button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>DriveFlow renk ve yazı rehberi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 880px; height: 640px; box-sizing: border-box; padding: 40px; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0F1B2D; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; font-weight: 800; color: #0A2540">Renk ve yazı rehberi</h1>
+    <p style="margin: 0; font-size: 14px; color: #4D5D75">WinForms koduna aktarılırken kullanılacak değerler.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+    <sc-for list="{{renkler}}" as="r" hint-placeholder-count="8">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="height: 64px; border-radius: 12px; background: {{r.hex}}; border: 1px solid #DCE5F2"></div>
+        <span style="font-size: 14px; font-weight: 700">{{r.ad}}</span>
+        <span style="font-size: 12px; color: #4D5D75; font-family: ui-monospace, Consolas, monospace">{{r.hex}} · {{r.rol}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; gap: 32px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid #E3EBF7">
+    <div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 300px">
+      <span style="font-family: Manrope, Inter, sans-serif; font-size: 32px; font-weight: 800; color: #0A2540; line-height: 1.1">Manrope</span>
+      <span style="font-size: 13px; color: #4D5D75">Başlıklar, sayılar, fiyatlar · 700–800</span>
+      <span style="font-size: 16px; line-height: 1.5">Inter — gövde metni, form ve tablolar · 400–700. Windows'ta yoksa Segoe UI'a düşer.</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; flex: 1 1 260px">
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #1859D6; color: #FFFFFF; font: inherit; font-weight: 700">Birincil</button>
+        <button type="button" style="height: 44px; padding: 0 18px; border: 1px solid #C4D3EA; border-radius: 10px; background: #FFFFFF; color: #0A2540; font: inherit; font-weight: 600">İkincil</button>
+        <button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #EEF4FD; color: #0F44A8; font: inherit; font-weight: 700">Hafif</button>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <span style="padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #DCE9FD; color: #0F44A8">Müsait</span>
+        <span style="padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #0A2540; color: #FFFFFF">Kirada</span>
+        <span style="padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #FDEBC8; color: #7A4A00">Onay bekliyor</span>
+        <span style="padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #F5A524; color: #3B2500">Bakımda</span>
+      </div>
+      <span style="font-size: 13px; color: #4D5D75">Köşe yarıçapı: düğme 10 px · kart 16 px · rozet tam</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      renkler: [
+        { ad: 'Lacivert', hex: '#0A2540', rol: 'menü, başlık' },
+        { ad: 'Marka mavisi', hex: '#1859D6', rol: 'birincil' },
+        { ad: 'Koyu mavi', hex: '#0F44A8', rol: 'üzerine gelme' },
+        { ad: 'Açık mavi', hex: '#8DB4F2', rol: 'grafik vurgusu' },
+        { ad: 'Buz mavisi', hex: '#EEF4FD', rol: 'hafif zemin' },
+        { ad: 'Sayfa zemini', hex: '#F4F7FC', rol: 'arka plan' },
+        { ad: 'Çizgi', hex: '#DCE5F2', rol: 'kenarlık' },
+        { ad: 'Kehribar', hex: '#F5A524', rol: 'uyarı vurgusu' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

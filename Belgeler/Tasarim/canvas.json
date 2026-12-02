@@ -1,0 +1,63 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Katalog.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Araç kataloğu",
+      "w": 1280,
+      "x": 0,
+      "y": 1360
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "title": "Giriş",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "Panel.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "title": "Yönetim özeti",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "Stil.dc.html": {
+      "h": 640,
+      "title": "Renk ve yazı rehberi",
+      "w": 880,
+      "x": 400,
+      "y": 2817
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-14T00:40:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "baslik": {
+      "kind": "title1",
+      "maxW": 2640,
+      "text": "DriveFlow · Mavi–beyaz kurumsal arayüz",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Panel.dc.html",
+    "Katalog.dc.html",
+    "Stil.dc.html"
+  ],
+  "pages": [],
+  "title": "DriveFlow Yeniden Tasarım"
+}

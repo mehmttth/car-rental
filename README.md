@@ -70,8 +70,8 @@ Giriş ekranındaki "Üye demosu" ve "Yönetici demosu" düğmeleriyle tek tıkl
 
 | Rol | E-posta | Parola |
 |---|---|---|
-| Yönetici | `driveflow.admin@outlook.com` | `RotaAdmin26!` |
-| Üye | `deniz.kaya@gmail.com` | `RotaUye26!` |
+| Yönetici | `driveflow.admin@outlook.com` | `DriveFlowAdmin26!` |
+| Üye | `deniz.kaya@gmail.com` | `DriveFlowUye26!` |
 
 Gerçek kullanımda demo girişini kapatmak için `ROTARENT_DEMO=0` ortam değişkenini tanımlayın.
 

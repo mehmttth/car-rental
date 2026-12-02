@@ -20,7 +20,7 @@ Konuşma notu: DriveFlow, bir araç kiralama şirketinin günlük işlerini masa
 - **Üye:** katalog, kiralama talebi, Kiralamalarım, tarih değiştirme/uzatma, profil ve parola
 - **Yönetici:** yönetim özeti, Kiralama Yönetimi, Filo Yönetimi, Üyeler, Raporlar
 - Giriş ekranında **Üye demosu** ve **Yönetici demosu** düğmeleri
-- Demo hesapları: `deniz.kaya@gmail.com` / `RotaUye26!`, `driveflow.admin@outlook.com` / `RotaAdmin26!`
+- Demo hesapları: `deniz.kaya@gmail.com` / `DriveFlowUye26!`, `driveflow.admin@outlook.com` / `DriveFlowAdmin26!`
 - `ROTARENT_DEMO=0` demo girişini kapatır; gerçek yönetici ortam değişkenleriyle bir kez oluşturulur
 
 Konuşma notu: Uygulamada iki rol var ve her rol yalnızca kendi menüsünü görüyor. Sunumda iki demo düğmesiyle roller arasında hızlıca geçeceğim. Demo hesaplarının parolası değiştirilemiyor, böylece demo her zaman çalışır durumda kalıyor.

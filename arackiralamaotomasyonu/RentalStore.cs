@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -80,8 +80,8 @@ namespace arackiralamaotomasyonu
     {
         public const string DemoAdmin = "driveflow.admin@outlook.com";
         public const string DemoMember = "deniz.kaya@gmail.com";
-        public const string AdminPassword = "RotaAdmin26!";
-        public const string MemberPassword = "RotaUye26!";
+        public const string AdminPassword = "DriveFlowAdmin26!";
+        public const string MemberPassword = "DriveFlowUye26!";
         public static readonly string[] Categories = { "Ekonomi", "Sedan", "SUV", "Premium" };
         public static readonly string[] Branches = { "İstanbul · Kadıköy", "İstanbul · Havalimanı", "Ankara · Çankaya" };
         public static readonly string[] PhotoNames = { "Renault Clio", "Fiat Egea", "Toyota Corolla", "Dacia Duster", "Peugeot 3008", "BMW 320i" };
@@ -333,6 +333,19 @@ namespace arackiralamaotomasyonu
         private static byte[] Derive(string parola, byte[] tuz)
         {
             using (var pbkdf = new Rfc2898DeriveBytes(parola, tuz, 600000, HashAlgorithmName.SHA256)) return pbkdf.GetBytes(32);
+        }
+
+        /// <summary>
+        /// Eski (Rota Rent dönemi) demo parolasını kullanan hesabın parolasını DriveFlow parolasıyla yeniler.
+        /// Parolası kullanıcı tarafından değiştirilmiş hesaplara dokunulmaz; yenilenmezse null döner.
+        /// </summary>
+        internal static Tuple<string, string> EskiDemoParolasiniYenile(string tuz, string ozet, bool yonetici)
+        {
+            var eski = new Member { Salt = tuz, PasswordHash = ozet };
+            if (!Verify(eski, yonetici ? "RotaAdmin26!" : "RotaUye26!")) return null;
+            byte[] yeniTuz = new byte[24];
+            using (var rastgeleUretec = RandomNumberGenerator.Create()) rastgeleUretec.GetBytes(yeniTuz);
+            return Tuple.Create(Convert.ToBase64String(yeniTuz), Convert.ToBase64String(Derive(yonetici ? AdminPassword : MemberPassword, yeniTuz)));
         }
 
         private static bool Verify(Member uye, string parola)

@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Diagnostics;
 using System.IO;
@@ -79,6 +80,7 @@ namespace arackiralamaotomasyonu
             using (var islemBlogu = baglanti.BeginTransaction())
             {
                 LockWrites(baglanti, islemBlogu);
+                bool yeniKurulum = false;
                 using (var kontrol = new NpgsqlCommand("SELECT to_regclass('rotarent.kurulum') IS NOT NULL", baglanti, islemBlogu))
                 {
                     if (!(bool)kontrol.ExecuteScalar()) RunSchema(baglanti, islemBlogu, "RotaRent.PostgreSql.Schema");
@@ -93,6 +95,7 @@ namespace arackiralamaotomasyonu
                         foreach (var aracKaydi in veri.Vehicles) yazici.SaveVehicle(aracKaydi, true);
                         foreach (var kiralama in veri.Rentals) yazici.InsertRental(kiralama);
                         RecordVersion(baglanti, islemBlogu, 1, File.Exists(xmlYolu) ? "xml" : "ornek");
+                        yeniKurulum = true;
                     }
                 }
                 using (var kontrol = new NpgsqlCommand("SELECT 1 FROM rotarent.kurulum WHERE surum = 2", baglanti, islemBlogu))
@@ -119,7 +122,37 @@ namespace arackiralamaotomasyonu
                         RecordVersion(baglanti, islemBlogu, 4, "uygulama");
                     }
                 }
+                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM rotarent.kurulum WHERE surum = 5", baglanti, islemBlogu))
+                {
+                    if (kontrol.ExecuteScalar() == null)
+                    {
+                        // Sürüm 5: Rota Rent dönemindeki demo parolaları DriveFlow parolalarıyla değişir.
+                        // Yeni kurulumda örnek veriler zaten yeni parolalarla oluşturulur.
+                        if (!yeniKurulum) DemoParolalariniYenile(baglanti, islemBlogu);
+                        RecordVersion(baglanti, islemBlogu, 5, "uygulama");
+                    }
+                }
                 islemBlogu.Commit();
+            }
+        }
+
+        private static void DemoParolalariniYenile(NpgsqlConnection baglanti, NpgsqlTransaction islemBlogu)
+        {
+            var hesaplar = new List<Tuple<Guid, string, string, bool>>();
+            using (var komut = new NpgsqlCommand("SELECT id, parola_tuzu, parola_ozeti, yonetici FROM rotarent.uyeler", baglanti, islemBlogu))
+            using (var satir = komut.ExecuteReader())
+                while (satir.Read()) hesaplar.Add(Tuple.Create(satir.GetGuid(0), satir.GetString(1), satir.GetString(2), satir.GetBoolean(3)));
+            foreach (var hesap in hesaplar)
+            {
+                var yeni = RentalStore.EskiDemoParolasiniYenile(hesap.Item2, hesap.Item3, hesap.Item4);
+                if (yeni == null) continue;
+                using (var komut = new NpgsqlCommand("UPDATE rotarent.uyeler SET parola_tuzu=@tuz, parola_ozeti=@ozet WHERE id=@id", baglanti, islemBlogu))
+                {
+                    komut.Parameters.AddWithValue("tuz", yeni.Item1);
+                    komut.Parameters.AddWithValue("ozet", yeni.Item2);
+                    komut.Parameters.AddWithValue("id", hesap.Item1);
+                    komut.ExecuteNonQuery();
+                }
             }
         }
 

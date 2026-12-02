@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -8,7 +8,7 @@ namespace arackiralamaotomasyonu
     /// <summary>
     /// Yeni bir veritabanı ilk kez açıldığında rastgele örnek üyeler, araçlar ve kiralamalar üretir.
     /// Böylece raporlar, filo ve kiralama ekranları ilk açılışta dolu görünür.
-    /// Rastgele üyelerin parolası demo üye parolasıyla aynıdır (RotaUye26!).
+    /// Rastgele üyelerin parolası demo üye parolasıyla aynıdır (DriveFlowUye26!).
     /// </summary>
     internal sealed partial class RentalStore
     {

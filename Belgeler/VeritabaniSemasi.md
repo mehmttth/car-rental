@@ -1,6 +1,6 @@
 # DriveFlow — Veritabanı Şeması
 
-Veriler PostgreSQL'de, **`rotarent`** şemasında tutulur. PostgreSQL 13+ ve `btree_gist` uzantısı gerekir. Şema üç dosyadan sırayla kurulur: `Database/schema.sql`, `Database/002_operations.sql` `Database/003_profil.sql` (üye profil resmi, `uyeler.profil_fotografi`, en fazla 2 MB) ve `Database/004_eposta.sql` (örnek e-postaları gmail / hotmail / outlook adreslerine taşır). Mevcut bir veritabanı açıldığında eksik sürümler verisi korunarak uygulanır.
+Veriler PostgreSQL'de, **`rotarent`** şemasında tutulur. PostgreSQL 13+ ve `btree_gist` uzantısı gerekir. Şema üç dosyadan sırayla kurulur: `Database/schema.sql`, `Database/002_operations.sql` `Database/003_profil.sql` (üye profil resmi, `uyeler.profil_fotografi`, en fazla 2 MB) ve `Database/004_eposta.sql` (örnek e-postaları gmail / hotmail / outlook adreslerine taşır). Sürüm 5 SQL dosyası değil, uygulama içinden çalışır: eski demo parolalarını (`RotaAdmin26!`, `RotaUye26!`) DriveFlow parolalarıyla (`DriveFlowAdmin26!`, `DriveFlowUye26!`) değiştirir; parolasını kendisi değiştirmiş hesaplara dokunmaz. Mevcut bir veritabanı açıldığında eksik sürümler verisi korunarak uygulanır.
 
 ## Kurulu veritabanı
 
@@ -106,7 +106,7 @@ Diyagramda yalnızca önemli sütunlar var; tamamı `Database/*.sql` dosyaların
 | `arac_kontrolleri` | Teslim ve iade tutanakları | Her kiralamada en fazla bir teslim, bir iade. Kilometre, yakıt %, hasar. |
 | `kiralama_gecmisi` | Kiralamadaki her işlem | Onay, ret ve iptalde gerekçe zorunlu. |
 | `bakim_gecmisi` | Araç durum değişiklikleri | Kim, ne zaman, hangi gerekçeyle. |
-| `kurulum` | Uygulanan şema sürümleri | Sürüm 1 ve 2 birer kez kurulur. |
+| `kurulum` | Uygulanan şema sürümleri | Sürüm 1–5 birer kez uygulanır. |
 
 ## Durum kodları
 

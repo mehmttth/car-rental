@@ -228,7 +228,7 @@ namespace arackiralamaotomasyonu
             veritabani.WithLogin(epostaAdresi, (uye, yazici) =>
             {
                 var normallestirilmis = kodDegeri.Trim().Replace("-", "").ToUpperInvariant();
-                if (uye == null || uye.Disabled || !uye.ResetUntil.HasValue || uye.ResetUntil <= DateTime.UtcNow || uye.ResetHash == null ||
+                if (uye == null || uye.Disabled || !uye.ResetUntil.HasValue || uye.ResetUntil <= DateTime.Now || uye.ResetHash == null ||
                     !SameHash(uye.ResetHash, HashCode(normallestirilmis)))
                     throw new InvalidOperationException("Sıfırlama kodu geçersiz veya süresi dolmuş.");
                 WritePassword(yazici, uye, parola);

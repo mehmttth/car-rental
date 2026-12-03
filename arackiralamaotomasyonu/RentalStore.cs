@@ -113,7 +113,8 @@ namespace arackiralamaotomasyonu
             var sonuc = veritabani.WithLogin(epostaAdresi, (uye, yazici) =>
             {
                 if (uye == null || uye.Disabled) return (Member: (Member)null, Locked: false);
-                var simdi = DateTime.UtcNow;
+                // Veritabanından okunan zamanlar yerel saate çevrildiği için karşılaştırma da yerel saatle yapılır.
+                var simdi = DateTime.Now;
                 if (uye.LockedUntil > simdi) return (Member: (Member)null, Locked: true);
                 if (Verify(uye, parola))
                 {

@@ -1,6 +1,6 @@
 # DriveFlow — Veritabanı Şeması
 
-Veriler PostgreSQL'de, **`rotarent`** şemasında tutulur. PostgreSQL 13+ ve `btree_gist` uzantısı gerekir. Şema üç dosyadan sırayla kurulur: `Database/schema.sql`, `Database/002_operations.sql` `Database/003_profil.sql` (üye profil resmi, `uyeler.profil_fotografi`, en fazla 2 MB) ve `Database/004_eposta.sql` (örnek e-postaları gmail / hotmail / outlook adreslerine taşır). Sürüm 5 SQL dosyası değil, uygulama içinden çalışır: eski demo parolalarını (`RotaAdmin26!`, `RotaUye26!`) DriveFlow parolalarıyla (`DriveFlowAdmin26!`, `DriveFlowUye26!`) değiştirir; parolasını kendisi değiştirmiş hesaplara dokunmaz. Mevcut bir veritabanı açıldığında eksik sürümler verisi korunarak uygulanır.
+Veriler PostgreSQL'de, **`driveflow`** şemasında tutulur. PostgreSQL 13+ ve `btree_gist` uzantısı gerekir. Şema dört dosyadan sırayla kurulur: `Database/schema.sql`, `Database/002_operations.sql` `Database/003_profil.sql` (üye profil resmi, `uyeler.profil_fotografi`, en fazla 2 MB) ve `Database/004_eposta.sql` (örnek e-postaları gmail / hotmail / outlook adreslerine taşır). Mevcut bir veritabanı açıldığında eksik sürümler verisi korunarak uygulanır.
 
 ## Kurulu veritabanı
 
@@ -9,21 +9,21 @@ Bu bilgisayarda uygulama, ilk açılışta PostgreSQL 18 ile kendine ait bir ver
 | | |
 | --- | --- |
 | Sunucu | `127.0.0.1:55432` (yalnızca bu bilgisayar) |
-| Veritabanı / şema | `rotarent` / `rotarent` |
-| Uygulama rolü | `rotarent_app` (rastgele parolalı, veritabanının sahibi) |
-| Veri klasörü | `%LOCALAPPDATA%\RotaRent\pgdata` |
+| Veritabanı / şema | `driveflow` / `driveflow` |
+| Uygulama rolü | `driveflow_app` (rastgele parolalı, veritabanının sahibi) |
+| Veri klasörü | `%LOCALAPPDATA%\DriveFlow\pgdata` |
 | Kodlama | UTF8 |
-| Bağlantı bilgisi | `%LOCALAPPDATA%\RotaRent\postgresql.dpapi` (Windows hesabına bağlı şifreli) |
+| Bağlantı bilgisi | `%LOCALAPPDATA%\DriveFlow\postgresql.dpapi` (Windows hesabına bağlı şifreli) |
 
 - Sunucu kapalıysa uygulama açılırken kendisi başlatır.
 - Kurulumu yapan kod `YerelPostgresKurulumu.cs` dosyasında. Aynı işi `Database\kurulum.ps1` betiği de yapar; `-Sifirla` anahtarı veritabanını silip baştan kurar.
 - İlk kurulumda rastgele örnek veri eklenir. Bir örnek kurulumda tablolardaki kayıt sayıları şöyleydi: **10 üye, 18 araç, 186 kiralama**. Kiralamaların çoğu iade edilmiş, bir kısmı aktif, bekleyen veya iptal durumunda.
 
-**pgAdmin ile açmak:** Sunucu `127.0.0.1`, port `55432`, kullanıcı `rotarent_app`. Parolayı PowerShell'de şu komutla görebilirsiniz:
+**pgAdmin ile açmak:** Sunucu `127.0.0.1`, port `55432`, kullanıcı `driveflow_app`. Parolayı PowerShell'de şu komutla görebilirsiniz:
 
 ```powershell
 Add-Type -AssemblyName System.Security
-[Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String((Get-Content "$env:LOCALAPPDATA\RotaRent\postgresql.dpapi")), $null, 'CurrentUser'))
+[Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String((Get-Content "$env:LOCALAPPDATA\DriveFlow\postgresql.dpapi")), $null, 'CurrentUser'))
 ```
 
 ## İlişki diyagramı
@@ -106,7 +106,7 @@ Diyagramda yalnızca önemli sütunlar var; tamamı `Database/*.sql` dosyaların
 | `arac_kontrolleri` | Teslim ve iade tutanakları | Her kiralamada en fazla bir teslim, bir iade. Kilometre, yakıt %, hasar. |
 | `kiralama_gecmisi` | Kiralamadaki her işlem | Onay, ret ve iptalde gerekçe zorunlu. |
 | `bakim_gecmisi` | Araç durum değişiklikleri | Kim, ne zaman, hangi gerekçeyle. |
-| `kurulum` | Uygulanan şema sürümleri | Sürüm 1–5 birer kez uygulanır. |
+| `kurulum` | Uygulanan şema sürümleri | Sürüm 1–4 birer kez uygulanır. |
 
 ## Durum kodları
 
@@ -130,13 +130,13 @@ Aynı araç için tarihleri kesişen iki **açık** kiralama (bekleyen, onaylı,
 
 Uygulama herhangi bir PostgreSQL 13+ sunucusunda (yerel, uzak veya bulut) çalışır:
 
-1. Sunucuda rol ve veritabanını oluşturun, ardından `psql` içinde `\password rotarent_app` ile parola verin:
+1. Sunucuda rol ve veritabanını oluşturun, ardından `psql` içinde `\password driveflow_app` ile parola verin:
    ```sql
-   CREATE ROLE rotarent_app LOGIN;
-   CREATE DATABASE rotarent OWNER rotarent_app;
+   CREATE ROLE driveflow_app LOGIN;
+   CREATE DATABASE driveflow OWNER driveflow_app;
    ```
-2. Windows kullanıcı ortam değişkeni `ROTARENT_PG_CONNECTION` ekleyin:
-   `Host=SUNUCU;Port=5432;Database=rotarent;Username=rotarent_app;Password=KENDI_PAROLANIZ`
+2. Windows kullanıcı ortam değişkeni `DRIVEFLOW_PG_CONNECTION` ekleyin:
+   `Host=SUNUCU;Port=5432;Database=driveflow;Username=driveflow_app;Password=KENDI_PAROLANIZ`
 3. Visual Studio'yu yeniden açıp **F5**'e basın. İlk bağlantıda şema kurulur; veritabanı boşsa örnek veriler eklenir.
 
 Değişken tanımlıyken yerel 55432 sunucusu kullanılmaz.

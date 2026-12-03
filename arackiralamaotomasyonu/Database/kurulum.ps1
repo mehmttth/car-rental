@@ -1,7 +1,7 @@
 # DriveFlow icin yerel PostgreSQL veritabanini kurar.
 # Kullanim (proje klasorunde):  powershell -ExecutionPolicy Bypass -File Database\kurulum.ps1
-# - %LOCALAPPDATA%\RotaRent\pgdata altinda uygulamaya ozel bir PostgreSQL kumesi olusturur (127.0.0.1:55432).
-# - rotarent veritabanini ve rotarent_app rolunu rastgele parolayla olusturur.
+# - %LOCALAPPDATA%\DriveFlow\pgdata altinda uygulamaya ozel bir PostgreSQL kumesi olusturur (127.0.0.1:55432).
+# - driveflow veritabanini ve driveflow_app rolunu rastgele parolayla olusturur.
 # - Baglanti bilgisini Windows hesabina bagli (DPAPI) olarak saklar; uygulama sunucuyu gerektiginde kendisi baslatir.
 # Semayi ve rastgele ornek verileri uygulama ilk acilista olusturur.
 param([int]$Port = 55432, [switch]$Sifirla)
@@ -9,7 +9,7 @@ param([int]$Port = 55432, [switch]$Sifirla)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Security
 
-$klasor = Join-Path $env:LOCALAPPDATA 'RotaRent'
+$klasor = Join-Path $env:LOCALAPPDATA 'DriveFlow'
 $veriKlasoru = Join-Path $klasor 'pgdata'
 $baglantiDosyasi = Join-Path $klasor 'postgresql.dpapi'
 $sunucuDosyasi = Join-Path $klasor 'postgresql-server.txt'
@@ -60,16 +60,16 @@ if (-not $surec.WaitForExit(40000) -or $surec.ExitCode -ne 0) { throw "PostgreSQ
 
 $env:PGPASSWORD = $yoneticiParola
 & $psql -h 127.0.0.1 -p $Port -U postgres -d postgres -v ON_ERROR_STOP=1 -q `
-    -c "CREATE ROLE rotarent_app LOGIN PASSWORD '$uygulamaParola';" `
-    -c "CREATE DATABASE rotarent OWNER rotarent_app ENCODING 'UTF8';"
+    -c "CREATE ROLE driveflow_app LOGIN PASSWORD '$uygulamaParola';" `
+    -c "CREATE DATABASE driveflow OWNER driveflow_app ENCODING 'UTF8';"
 $sonuc = $LASTEXITCODE
 Remove-Item Env:PGPASSWORD
 if ($sonuc -ne 0) { throw 'Veritabani veya rol olusturulamadi.' }
 
-$baglanti = "Host=127.0.0.1;Port=$Port;Database=rotarent;Username=rotarent_app;Password=$uygulamaParola"
+$baglanti = "Host=127.0.0.1;Port=$Port;Database=driveflow;Username=driveflow_app;Password=$uygulamaParola"
 Set-Content -Path $baglantiDosyasi -Value (Koru $baglanti) -Encoding ASCII
 Set-Content -Path (Join-Path $klasor 'postgresql-admin.dpapi') -Value (Koru $yoneticiParola) -Encoding ASCII
 [IO.File]::WriteAllLines($sunucuDosyasi, [string[]]@($pgCtl, $veriKlasoru))
 
-Write-Host "DriveFlow veritabani hazir: 127.0.0.1:$Port / rotarent"
+Write-Host "DriveFlow veritabani hazir: 127.0.0.1:$Port / driveflow"
 Write-Host 'Uygulamayi baslatin; sema ve rastgele ornek veriler ilk acilista olusturulur.'

@@ -52,15 +52,15 @@ C# WinForms (.NET Framework 4.7.2) ile yazıldı, veriler PostgreSQL'de tutuluyo
 | Ayar | Değer |
 |---|---|
 | Sunucu | `127.0.0.1:55432` |
-| Veritabanı / şema | `rotarent` |
-| Veri klasörü | `%LOCALAPPDATA%\RotaRent\pgdata` |
-| Bağlantı bilgisi | `%LOCALAPPDATA%\RotaRent\postgresql.dpapi` (Windows hesabına bağlı, şifreli) |
+| Veritabanı / şema | `driveflow` |
+| Veri klasörü | `%LOCALAPPDATA%\DriveFlow\pgdata` |
+| Bağlantı bilgisi | `%LOCALAPPDATA%\DriveFlow\postgresql.dpapi` (Windows hesabına bağlı, şifreli) |
 
 Bilgisayardaki asıl PostgreSQL servisine (5432) dokunulmaz.
 
-**Başka bir PostgreSQL sunucusu kullanmak için** `ROTARENT_PG_CONNECTION` ortam değişkenine bağlantı metnini yazmanız yeterli:
+**Başka bir PostgreSQL sunucusu kullanmak için** `DRIVEFLOW_PG_CONNECTION` ortam değişkenine bağlantı metnini yazmanız yeterli:
 ```
-Host=SUNUCU;Port=5432;Database=rotarent;Username=rotarent_app;Password=PAROLA
+Host=SUNUCU;Port=5432;Database=driveflow;Username=driveflow_app;Password=PAROLA
 ```
 Ayrıntılar [Belgeler/VeritabaniSemasi.md](Belgeler/VeritabaniSemasi.md) dosyasında.
 
@@ -73,7 +73,7 @@ Giriş ekranındaki "Üye demosu" ve "Yönetici demosu" düğmeleriyle tek tıkl
 | Yönetici | `driveflow.admin@outlook.com` | `DriveFlowAdmin26!` |
 | Üye | `deniz.kaya@gmail.com` | `DriveFlowUye26!` |
 
-Gerçek kullanımda demo girişini kapatmak için `ROTARENT_DEMO=0` ortam değişkenini tanımlayın.
+Gerçek kullanımda demo girişini kapatmak için `DRIVEFLOW_DEMO=0` ortam değişkenini tanımlayın.
 
 ## Klasör yapısı
 

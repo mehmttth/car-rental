@@ -21,7 +21,7 @@ Konuşma notu: DriveFlow, bir araç kiralama şirketinin günlük işlerini masa
 - **Yönetici:** yönetim özeti, Kiralama Yönetimi, Filo Yönetimi, Üyeler, Raporlar
 - Giriş ekranında **Üye demosu** ve **Yönetici demosu** düğmeleri
 - Demo hesapları: `deniz.kaya@gmail.com` / `DriveFlowUye26!`, `driveflow.admin@outlook.com` / `DriveFlowAdmin26!`
-- `ROTARENT_DEMO=0` demo girişini kapatır; gerçek yönetici ortam değişkenleriyle bir kez oluşturulur
+- `DRIVEFLOW_DEMO=0` demo girişini kapatır; gerçek yönetici ortam değişkenleriyle bir kez oluşturulur
 
 Konuşma notu: Uygulamada iki rol var ve her rol yalnızca kendi menüsünü görüyor. Sunumda iki demo düğmesiyle roller arasında hızlıca geçeceğim. Demo hesaplarının parolası değiştirilemiyor, böylece demo her zaman çalışır durumda kalıyor.
 
@@ -32,7 +32,7 @@ Konuşma notu: Uygulamada iki rol var ve her rol yalnızca kendi menüsünü gö
 - **Arayüz katmanı:** Windows Forms formları (`Form1`, `AracKataloguFormu`, `KiralamaYonetimiFormu`…), her formun düzeni kendi `.Designer.cs` dosyasında
 - **İş katmanı:** `RentalStore` (`RentalStore.cs`, `RentalOperations.cs`, `RentalSeed.cs`): kurallar, doğrulama, parola işlemleri
 - **Veri katmanı:** `PostgresDatabase` (`PostgresDatabase.cs`, `PostgresOperations.cs`): parametreli SQL, işlemler (transaction), kilit
-- **Veritabanı:** PostgreSQL, `rotarent` şeması
+- **Veritabanı:** PostgreSQL, `driveflow` şeması
 - Tek pencere: soldaki menüden seçilen sayfa sağ tarafta açılıyor (`WorkspacePages`)
 
 Konuşma notu: Formlar hiçbir zaman doğrudan SQL yazmıyor. Formlar `RentalStore`'u çağırıyor, kuralları o kontrol ediyor ve kaydı `PostgresDatabase` yazıyor. Böylece arayüzü değiştirmek iş kurallarını etkilemiyor.
@@ -69,7 +69,7 @@ Konuşma notu: Her durum değişikliği hem kontrol ediliyor hem de kiralama ge�
 - Parola karşılaştırması sabit sürede yapılıyor
 - **5 hatalı girişten sonra hesap 15 dakika kilitleniyor**
 - Unutulan parola: yönetici **30 dakika geçerli, tek kullanımlık** sıfırlama kodu üretiyor; veritabanında yalnızca kodun SHA-256 özeti tutuluyor
-- Bağlantı metni proje klasöründe değil: Windows **DPAPI** ile şifrelenmiş dosyada (`%LOCALAPPDATA%\RotaRent\postgresql.dpapi`); bütün SQL komutları parametreli
+- Bağlantı metni proje klasöründe değil: Windows **DPAPI** ile şifrelenmiş dosyada (`%LOCALAPPDATA%\DriveFlow\postgresql.dpapi`); bütün SQL komutları parametreli
 
 Konuşma notu: Veritabanı ele geçirilse bile parolaların kendisi okunamıyor, yalnızca yavaş hesaplanan özetleri var. Bağlantı parolası da yalnızca o Windows hesabının çözebileceği şekilde saklanıyor, bu yüzden projeyi paylaşırken sır sızmıyor.
 
@@ -80,7 +80,7 @@ Konuşma notu: Veritabanı ele geçirilse bile parolaların kendisi okunamıyor,
 - Mavi-beyaz tema (`Tema.cs`): Lacivert `#0A2540` menü ve başlıklar, Mavi `#1859D6` birincil renk, açık zemin `#F4F7FC`, uyarılar için kehribar
 - Kendi çizdiğimiz kontroller: yuvarlak köşeli `YuvarlakPanel` kartlar ve kenarları yumuşatılmış `YuvarlakDugme` düğmeler
 - Animasyonlar (`Motion.cs`): pencere yavaşça belirir, sayfalar kayarak gelir, katalog kartları sırayla yükselir, sayılar sayarak dolar, düğmeler üzerine gelince renk değiştirir
-- Windows'ta animasyon efektleri kapalıysa veya `ROTARENT_ANIMASYON=0` ise animasyonlar devre dışı
+- Windows'ta animasyon efektleri kapalıysa veya `DRIVEFLOW_ANIMASYON=0` ise animasyonlar devre dışı
 - Katalogda araç görselleri, filtreler ve yüklenebilir araç fotoğrafı
 
 Konuşma notu: Windows Forms'un varsayılan görünümü yerine tutarlı bir renk paleti ve kendi çizdiğimiz yuvarlak kontroller kullandık. Animasyonlar kısa tutuldu ve Windows'un erişilebilirlik ayarına uyuyor.
@@ -113,7 +113,7 @@ Konuşma notu: Şimdi bir kiralamanın baştan sona yaşam döngüsünü canlı 
 
 ## Slayt 10 — Sık Sorulan Sorular (1)
 
-- **Başka bir veritabanında çalışır mı?** Her PostgreSQL 13+ sunucusunda çalışır (yerel, uzak, bulut): `ROTARENT_PG_CONNECTION` ortam değişkeni tanımlamak yeterli. SQL Server, MySQL veya SQLite'ta çalışmaz; `btree_gist` ile EXCLUDE kısıtı, danışma kilidi, kısmi tekil dizin ve `timestamptz` PostgreSQL'e özgü.
+- **Başka bir veritabanında çalışır mı?** Her PostgreSQL 13+ sunucusunda çalışır (yerel, uzak, bulut): `DRIVEFLOW_PG_CONNECTION` ortam değişkeni tanımlamak yeterli. SQL Server, MySQL veya SQLite'ta çalışmaz; `btree_gist` ile EXCLUDE kısıtı, danışma kilidi, kısmi tekil dizin ve `timestamptz` PostgreSQL'e özgü.
 - **Çakışan kiralama nasıl engelleniyor?** İki katman var: önce `RentalStore.IsFree` kontrol ediyor, sonra veritabanındaki `kiralama_tarih_cakismasi` kısıtı aynı aracın açık kiralamalarında tarih kesişimini reddediyor. Yazma işlemleri ayrıca danışma kilidiyle sıraya giriyor.
 - **İki kişi aynı anda aynı aracı kiralarsa?** Her yazma işlemi `pg_advisory_xact_lock` ile sıraya girer; ikinci işlem güncel veriyi görür ve "Araç seçilen tarihlerde müsait değil." mesajını alır.
 

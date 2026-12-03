@@ -206,16 +206,16 @@
     <None Include="Assets\splash-arac.png" />
     <None Include="Assets\uygulama.ico" />
     <EmbeddedResource Include="Database\schema.sql">
-      <LogicalName>RotaRent.PostgreSql.Schema</LogicalName>
+      <LogicalName>DriveFlow.PostgreSql.Schema</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="Database\002_operations.sql">
-      <LogicalName>RotaRent.PostgreSql.Operations</LogicalName>
+      <LogicalName>DriveFlow.PostgreSql.Operations</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="Database\003_profil.sql">
-      <LogicalName>RotaRent.PostgreSql.Profile</LogicalName>
+      <LogicalName>DriveFlow.PostgreSql.Profile</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="Database\004_eposta.sql">
-      <LogicalName>RotaRent.PostgreSql.Email</LogicalName>
+      <LogicalName>DriveFlow.PostgreSql.Email</LogicalName>
     </EmbeddedResource>
     <PackageReference Include="Npgsql" Version="8.0.9" />
   </ItemGroup>

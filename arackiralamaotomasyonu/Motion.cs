@@ -10,7 +10,7 @@ namespace arackiralamaotomasyonu
     /// <summary>
     /// DriveFlow arayüzü için hafif animasyonlar: sayfa geçişi, kart yükselmesi, sayaçlar ve
     /// düğme renk geçişleri. Tüm hareketler tek bir zamanlayıcıyla, ease-out eğrisiyle çalışır.
-    /// Windows'ta "Animasyon efektleri" kapalıysa veya ROTARENT_ANIMASYON=0 ise anında biter.
+    /// Windows'ta "Animasyon efektleri" kapalıysa veya DRIVEFLOW_ANIMASYON=0 ise anında biter.
     /// </summary>
     internal static class Motion
     {
@@ -40,7 +40,7 @@ namespace arackiralamaotomasyonu
         private static readonly ConditionalWeakTable<Control, Box<int>> anaKonumlar = new ConditionalWeakTable<Control, Box<int>>();
 
         internal static readonly bool Enabled =
-            Environment.GetEnvironmentVariable("ROTARENT_ANIMASYON") != "0" && SystemInformation.UIEffectsEnabled;
+            Environment.GetEnvironmentVariable("DRIVEFLOW_ANIMASYON") != "0" && SystemInformation.UIEffectsEnabled;
 
         static Motion()
         {

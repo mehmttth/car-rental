@@ -10,7 +10,7 @@ namespace arackiralamaotomasyonu
 {
     /// <summary>
     /// Bağlantı ayarı yoksa bilgisayardaki PostgreSQL kurulumunu kullanarak uygulamaya özel
-    /// yerel bir veritabanı kümesi oluşturur (127.0.0.1:55432, veritabanı rotarent).
+    /// yerel bir veritabanı kümesi oluşturur (127.0.0.1:55432, veritabanı driveflow).
     /// Database\kurulum.ps1 betiği de aynı işi yapar.
     /// </summary>
     internal static class YerelPostgresKurulumu
@@ -50,13 +50,13 @@ namespace arackiralamaotomasyonu
                 baglanti.Open();
                 foreach (string sql in new[]
                 {
-                    "CREATE ROLE rotarent_app LOGIN PASSWORD '" + uygulamaParola + "'",
-                    "CREATE DATABASE rotarent OWNER rotarent_app ENCODING 'UTF8'"
+                    "CREATE ROLE driveflow_app LOGIN PASSWORD '" + uygulamaParola + "'",
+                    "CREATE DATABASE driveflow OWNER driveflow_app ENCODING 'UTF8'"
                 })
                     using (var komut = new NpgsqlCommand(sql, baglanti)) komut.ExecuteNonQuery();
             }
 
-            string uygulamaBaglantisi = "Host=127.0.0.1;Port=" + Port + ";Database=rotarent;Username=rotarent_app;Password=" + uygulamaParola;
+            string uygulamaBaglantisi = "Host=127.0.0.1;Port=" + Port + ";Database=driveflow;Username=driveflow_app;Password=" + uygulamaParola;
             File.WriteAllText(Path.Combine(klasor, "postgresql-admin.dpapi"), Koru(yoneticiParola));
             File.WriteAllLines(Path.Combine(klasor, "postgresql-server.txt"), new[] { pgCtl, veriKlasoru });
             File.WriteAllText(Path.Combine(klasor, "postgresql.dpapi"), Koru(uygulamaBaglantisi));

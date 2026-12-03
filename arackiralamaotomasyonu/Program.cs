@@ -12,7 +12,7 @@ namespace arackiralamaotomasyonu
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             RentalStore depo;
-            bool ilkKurulum = string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ROTARENT_PG_CONNECTION")) &&
+            bool ilkKurulum = string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DRIVEFLOW_PG_CONNECTION")) &&
                 !System.IO.File.Exists(System.IO.Path.Combine(PostgresDatabase.LocalSettingsFolder, "postgresql.dpapi"));
             // Açılış ekranı kendi iş parçacığında çalışır; veritabanı açılırken animasyonu donmaz.
             var acilis = AcilisEkrani.Baslat(ilkKurulum);

@@ -20,7 +20,7 @@ Değişken adlarını Türkçeleştirme dışında SQL dosyalarına ve sorgulara
 
 ## Veritabanını değiştirirken
 
-**Başka bir PostgreSQL sunucusu** (uzak, bulut veya başka bir yerel kurulum): Kod değişmez. `ROTARENT_PG_CONNECTION` ortam değişkenine bağlantı metnini yazmak yeterli. Adımlar [VeritabaniSemasi.md](VeritabaniSemasi.md) dosyasının sonunda.
+**Başka bir PostgreSQL sunucusu** (uzak, bulut veya başka bir yerel kurulum): Kod değişmez. `DRIVEFLOW_PG_CONNECTION` ortam değişkenine bağlantı metnini yazmak yeterli. Adımlar [VeritabaniSemasi.md](VeritabaniSemasi.md) dosyasının sonunda.
 
 **Başka bir veritabanı sistemi** (SQL Server, MySQL, SQLite): Şunlar yeniden yazılmalı:
 

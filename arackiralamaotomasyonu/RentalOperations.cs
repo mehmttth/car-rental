@@ -39,12 +39,12 @@ namespace arackiralamaotomasyonu
     internal sealed partial class RentalStore
     {
         internal static bool DemoEnabled => !string.Equals(
-            Environment.GetEnvironmentVariable("ROTARENT_DEMO"), "0", StringComparison.Ordinal);
+            Environment.GetEnvironmentVariable("DRIVEFLOW_DEMO"), "0", StringComparison.Ordinal);
 
         private void BootstrapAdministrator()
         {
-            var epostaAdresi = Environment.GetEnvironmentVariable("ROTARENT_ADMIN_EMAIL")?.Trim();
-            var parola = Environment.GetEnvironmentVariable("ROTARENT_ADMIN_PASSWORD");
+            var epostaAdresi = Environment.GetEnvironmentVariable("DRIVEFLOW_ADMIN_EMAIL")?.Trim();
+            var parola = Environment.GetEnvironmentVariable("DRIVEFLOW_ADMIN_PASSWORD");
             if (string.IsNullOrWhiteSpace(epostaAdresi) && string.IsNullOrEmpty(parola)) return;
             if (string.IsNullOrWhiteSpace(epostaAdresi) || string.IsNullOrEmpty(parola))
                 throw new InvalidOperationException("Yönetici kurulumu için e-posta ve parola birlikte belirtilmeli.");

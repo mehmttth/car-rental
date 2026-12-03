@@ -1,8 +1,8 @@
 -- 0: onay bekliyor, 1: onaylandı, 2: teslim edildi, 3: iade, 4: iptal, 5: ret.
-CREATE SCHEMA IF NOT EXISTS rotarent;
+CREATE SCHEMA IF NOT EXISTS driveflow;
 CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
 
-CREATE TABLE IF NOT EXISTS rotarent.uyeler (
+CREATE TABLE IF NOT EXISTS driveflow.uyeler (
     id uuid PRIMARY KEY,
     ad_soyad text NOT NULL,
     eposta text NOT NULL,
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS rotarent.uyeler (
 );
 
 -- 0: kiralamaya açık, 1: bakımda, 2: arşivde.
-CREATE TABLE IF NOT EXISTS rotarent.araclar (
+CREATE TABLE IF NOT EXISTS driveflow.araclar (
     id uuid PRIMARY KEY,
     ad text NOT NULL,
     plaka text NOT NULL,
@@ -32,12 +32,12 @@ CREATE TABLE IF NOT EXISTS rotarent.araclar (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS araclar_plaka_tekil
-    ON rotarent.araclar (replace(upper(plaka), ' ', ''));
+    ON driveflow.araclar (replace(upper(plaka), ' ', ''));
 
-CREATE TABLE IF NOT EXISTS rotarent.kiralamalar (
+CREATE TABLE IF NOT EXISTS driveflow.kiralamalar (
     id uuid PRIMARY KEY,
-    uye_id uuid NOT NULL REFERENCES rotarent.uyeler (id),
-    arac_id uuid NOT NULL REFERENCES rotarent.araclar (id),
+    uye_id uuid NOT NULL REFERENCES driveflow.uyeler (id),
+    arac_id uuid NOT NULL REFERENCES driveflow.araclar (id),
     arac_adi text NOT NULL,
     plaka text NOT NULL,
     sube text NOT NULL,
@@ -54,12 +54,12 @@ CREATE TABLE IF NOT EXISTS rotarent.kiralamalar (
     ) WHERE (durum IN (0, 1, 2))
 );
 
-CREATE INDEX IF NOT EXISTS kiralamalar_uye ON rotarent.kiralamalar (uye_id);
-CREATE INDEX IF NOT EXISTS kiralamalar_arac ON rotarent.kiralamalar (arac_id);
+CREATE INDEX IF NOT EXISTS kiralamalar_uye ON driveflow.kiralamalar (uye_id);
+CREATE INDEX IF NOT EXISTS kiralamalar_arac ON driveflow.kiralamalar (arac_id);
 CREATE UNIQUE INDEX IF NOT EXISTS kiralamalar_aktif_arac_tekil
-    ON rotarent.kiralamalar (arac_id) WHERE durum = 2;
+    ON driveflow.kiralamalar (arac_id) WHERE durum = 2;
 
-CREATE TABLE IF NOT EXISTS rotarent.kurulum (
+CREATE TABLE IF NOT EXISTS driveflow.kurulum (
     surum integer PRIMARY KEY,
     kaynak text NOT NULL,
     kurulum_zamani timestamptz NOT NULL DEFAULT now()

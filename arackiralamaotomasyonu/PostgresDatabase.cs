@@ -22,11 +22,11 @@ namespace arackiralamaotomasyonu
         }
 
         internal static string LocalSettingsFolder => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RotaRent");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DriveFlow");
 
         internal static PostgresDatabase OpenConfigured()
         {
-            string disBaglanti = Environment.GetEnvironmentVariable("ROTARENT_PG_CONNECTION");
+            string disBaglanti = Environment.GetEnvironmentVariable("DRIVEFLOW_PG_CONNECTION");
             if (!string.IsNullOrWhiteSpace(disBaglanti)) return new PostgresDatabase(disBaglanti);
 
             string ayarlar = Path.Combine(LocalSettingsFolder, "postgresql.dpapi");
@@ -80,12 +80,11 @@ namespace arackiralamaotomasyonu
             using (var islemBlogu = baglanti.BeginTransaction())
             {
                 LockWrites(baglanti, islemBlogu);
-                bool yeniKurulum = false;
-                using (var kontrol = new NpgsqlCommand("SELECT to_regclass('rotarent.kurulum') IS NOT NULL", baglanti, islemBlogu))
+                using (var kontrol = new NpgsqlCommand("SELECT to_regclass('driveflow.kurulum') IS NOT NULL", baglanti, islemBlogu))
                 {
-                    if (!(bool)kontrol.ExecuteScalar()) RunSchema(baglanti, islemBlogu, "RotaRent.PostgreSql.Schema");
+                    if (!(bool)kontrol.ExecuteScalar()) RunSchema(baglanti, islemBlogu, "DriveFlow.PostgreSql.Schema");
                 }
-                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM rotarent.kurulum WHERE surum = 1", baglanti, islemBlogu))
+                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM driveflow.kurulum WHERE surum = 1", baglanti, islemBlogu))
                 {
                     if (kontrol.ExecuteScalar() == null)
                     {
@@ -95,70 +94,39 @@ namespace arackiralamaotomasyonu
                         foreach (var aracKaydi in veri.Vehicles) yazici.SaveVehicle(aracKaydi, true);
                         foreach (var kiralama in veri.Rentals) yazici.InsertRental(kiralama);
                         RecordVersion(baglanti, islemBlogu, 1, File.Exists(xmlYolu) ? "xml" : "ornek");
-                        yeniKurulum = true;
                     }
                 }
-                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM rotarent.kurulum WHERE surum = 2", baglanti, islemBlogu))
+                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM driveflow.kurulum WHERE surum = 2", baglanti, islemBlogu))
                 {
                     if (kontrol.ExecuteScalar() == null)
                     {
-                        RunSchema(baglanti, islemBlogu, "RotaRent.PostgreSql.Operations");
+                        RunSchema(baglanti, islemBlogu, "DriveFlow.PostgreSql.Operations");
                         RecordVersion(baglanti, islemBlogu, 2, "uygulama");
                     }
                 }
-                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM rotarent.kurulum WHERE surum = 3", baglanti, islemBlogu))
+                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM driveflow.kurulum WHERE surum = 3", baglanti, islemBlogu))
                 {
                     if (kontrol.ExecuteScalar() == null)
                     {
-                        RunSchema(baglanti, islemBlogu, "RotaRent.PostgreSql.Profile");
+                        RunSchema(baglanti, islemBlogu, "DriveFlow.PostgreSql.Profile");
                         RecordVersion(baglanti, islemBlogu, 3, "uygulama");
                     }
                 }
-                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM rotarent.kurulum WHERE surum = 4", baglanti, islemBlogu))
+                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM driveflow.kurulum WHERE surum = 4", baglanti, islemBlogu))
                 {
                     if (kontrol.ExecuteScalar() == null)
                     {
-                        RunSchema(baglanti, islemBlogu, "RotaRent.PostgreSql.Email");
+                        RunSchema(baglanti, islemBlogu, "DriveFlow.PostgreSql.Email");
                         RecordVersion(baglanti, islemBlogu, 4, "uygulama");
-                    }
-                }
-                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM rotarent.kurulum WHERE surum = 5", baglanti, islemBlogu))
-                {
-                    if (kontrol.ExecuteScalar() == null)
-                    {
-                        // Sürüm 5: Rota Rent dönemindeki demo parolaları DriveFlow parolalarıyla değişir.
-                        // Yeni kurulumda örnek veriler zaten yeni parolalarla oluşturulur.
-                        if (!yeniKurulum) DemoParolalariniYenile(baglanti, islemBlogu);
-                        RecordVersion(baglanti, islemBlogu, 5, "uygulama");
                     }
                 }
                 islemBlogu.Commit();
             }
         }
 
-        private static void DemoParolalariniYenile(NpgsqlConnection baglanti, NpgsqlTransaction islemBlogu)
-        {
-            var hesaplar = new List<Tuple<Guid, string, string, bool>>();
-            using (var komut = new NpgsqlCommand("SELECT id, parola_tuzu, parola_ozeti, yonetici FROM rotarent.uyeler", baglanti, islemBlogu))
-            using (var satir = komut.ExecuteReader())
-                while (satir.Read()) hesaplar.Add(Tuple.Create(satir.GetGuid(0), satir.GetString(1), satir.GetString(2), satir.GetBoolean(3)));
-            foreach (var hesap in hesaplar)
-            {
-                var yeni = RentalStore.EskiDemoParolasiniYenile(hesap.Item2, hesap.Item3, hesap.Item4);
-                if (yeni == null) continue;
-                using (var komut = new NpgsqlCommand("UPDATE rotarent.uyeler SET parola_tuzu=@tuz, parola_ozeti=@ozet WHERE id=@id", baglanti, islemBlogu))
-                {
-                    komut.Parameters.AddWithValue("tuz", yeni.Item1);
-                    komut.Parameters.AddWithValue("ozet", yeni.Item2);
-                    komut.Parameters.AddWithValue("id", hesap.Item1);
-                    komut.ExecuteNonQuery();
-                }
-            }
-        }
-
         private static void RecordVersion(NpgsqlConnection baglanti, NpgsqlTransaction islemBlogu, int surum, string kaynak)
         {
-            using (var komut = new NpgsqlCommand("INSERT INTO rotarent.kurulum(surum, kaynak) VALUES (@surum, @kaynak)", baglanti, islemBlogu))
+            using (var komut = new NpgsqlCommand("INSERT INTO driveflow.kurulum(surum, kaynak) VALUES (@surum, @kaynak)", baglanti, islemBlogu))
             {
                 komut.Parameters.AddWithValue("surum", surum);
                 komut.Parameters.AddWithValue("kaynak", kaynak);
@@ -202,13 +170,13 @@ namespace arackiralamaotomasyonu
         {
             var veri = new RentalData();
             const string uyeler = @"SELECT id, ad_soyad, eposta, telefon, dogum_tarihi, ehliyet_tarihi,
-                parola_tuzu, parola_ozeti, yonetici, askida, hatali_giris, kilit_bitis, sifirlama_ozeti, sifirlama_bitis FROM rotarent.uyeler";
+                parola_tuzu, parola_ozeti, yonetici, askida, hatali_giris, kilit_bitis, sifirlama_ozeti, sifirlama_bitis FROM driveflow.uyeler";
             using (var komut = new NpgsqlCommand(uyeler, baglanti, islemBlogu))
             using (var satir = komut.ExecuteReader())
                 while (satir.Read()) veri.Members.Add(ReadMember(satir));
 
             const string araclar = @"SELECT id, ad, plaka, sinif, vites, yakit, sube, koltuk, gunluk_ucret, gorsel, durum
-                FROM rotarent.araclar ORDER BY (gorsel < 0), gorsel, ad, id";
+                FROM driveflow.araclar ORDER BY (gorsel < 0), gorsel, ad, id";
             using (var komut = new NpgsqlCommand(araclar, baglanti, islemBlogu))
             using (var satir = komut.ExecuteReader())
                 while (satir.Read()) veri.Vehicles.Add(new Vehicle
@@ -220,7 +188,7 @@ namespace arackiralamaotomasyonu
 
             const string kiralamalar = @"SELECT id, uye_id, arac_id, arac_adi, plaka, sube, alis_tarihi, iade_tarihi,
                 gunluk_ucret, durum, teslim_zamani, iade_zamani, gecikme_ucreti, odeme_durumu, tahsilat, depozito, depozito_durumu
-                FROM rotarent.kiralamalar";
+                FROM driveflow.kiralamalar";
             using (var komut = new NpgsqlCommand(kiralamalar, baglanti, islemBlogu))
             using (var satir = komut.ExecuteReader())
                 while (satir.Read()) veri.Rentals.Add(new Rental
@@ -265,7 +233,7 @@ namespace arackiralamaotomasyonu
 
             internal void InsertMember(Member uye)
             {
-                const string sql = @"INSERT INTO rotarent.uyeler (id, ad_soyad, eposta, eposta_anahtari, telefon,
+                const string sql = @"INSERT INTO driveflow.uyeler (id, ad_soyad, eposta, eposta_anahtari, telefon,
                     dogum_tarihi, ehliyet_tarihi, parola_tuzu, parola_ozeti, yonetici, askida)
                     VALUES (@id, @ad, @eposta, @anahtar, @telefon, @dogum, @ehliyet, @tuz, @ozet, @yonetici, @askida)";
                 using (var komut = new NpgsqlCommand(sql, baglanti, islemBlogu))
@@ -287,7 +255,7 @@ namespace arackiralamaotomasyonu
 
             internal void SetMemberDisabled(Guid kimlik, bool askida)
             {
-                using (var komut = new NpgsqlCommand("UPDATE rotarent.uyeler SET askida=@askida WHERE id=@id", baglanti, islemBlogu))
+                using (var komut = new NpgsqlCommand("UPDATE driveflow.uyeler SET askida=@askida WHERE id=@id", baglanti, islemBlogu))
                 {
                     komut.Parameters.AddWithValue("id", kimlik);
                     komut.Parameters.AddWithValue("askida", askida);
@@ -298,9 +266,9 @@ namespace arackiralamaotomasyonu
             internal void SaveVehicle(Vehicle aracKaydi, bool ekle)
             {
                 string sql = ekle
-                    ? @"INSERT INTO rotarent.araclar (id, ad, plaka, sinif, vites, yakit, sube, koltuk, gunluk_ucret, gorsel, durum)
+                    ? @"INSERT INTO driveflow.araclar (id, ad, plaka, sinif, vites, yakit, sube, koltuk, gunluk_ucret, gorsel, durum)
                         VALUES (@id, @ad, @plaka, @sinif, @vites, @yakit, @sube, @koltuk, @ucret, @gorsel, @durum)"
-                    : @"UPDATE rotarent.araclar SET ad=@ad, plaka=@plaka, sinif=@sinif, vites=@vites, yakit=@yakit,
+                    : @"UPDATE driveflow.araclar SET ad=@ad, plaka=@plaka, sinif=@sinif, vites=@vites, yakit=@yakit,
                         sube=@sube, koltuk=@koltuk, gunluk_ucret=@ucret, gorsel=@gorsel, durum=@durum WHERE id=@id";
                 using (var komut = new NpgsqlCommand(sql, baglanti, islemBlogu))
                 {
@@ -321,7 +289,7 @@ namespace arackiralamaotomasyonu
 
             internal void InsertRental(Rental kiralama)
             {
-                const string sql = @"INSERT INTO rotarent.kiralamalar (id, uye_id, arac_id, arac_adi, plaka, sube,
+                const string sql = @"INSERT INTO driveflow.kiralamalar (id, uye_id, arac_id, arac_adi, plaka, sube,
                     alis_tarihi, iade_tarihi, gunluk_ucret, durum, teslim_zamani, iade_zamani)
                     VALUES (@id, @uye, @arac, @ad, @plaka, @sube, @alis, @iade, @ucret, @durum, @teslim, @iade_zaman)";
                 using (var komut = new NpgsqlCommand(sql, baglanti, islemBlogu))
@@ -341,7 +309,7 @@ namespace arackiralamaotomasyonu
 
             internal void UpdateRental(Rental kiralama)
             {
-                using (var komut = new NpgsqlCommand(@"UPDATE rotarent.kiralamalar SET durum=@durum,
+                using (var komut = new NpgsqlCommand(@"UPDATE driveflow.kiralamalar SET durum=@durum,
                     teslim_zamani=@teslim, iade_zamani=@iade_zaman WHERE id=@id", baglanti, islemBlogu))
                 {
                     AddRentalState(komut, kiralama);

@@ -335,19 +335,6 @@ namespace arackiralamaotomasyonu
             using (var pbkdf = new Rfc2898DeriveBytes(parola, tuz, 600000, HashAlgorithmName.SHA256)) return pbkdf.GetBytes(32);
         }
 
-        /// <summary>
-        /// Eski (Rota Rent dönemi) demo parolasını kullanan hesabın parolasını DriveFlow parolasıyla yeniler.
-        /// Parolası kullanıcı tarafından değiştirilmiş hesaplara dokunulmaz; yenilenmezse null döner.
-        /// </summary>
-        internal static Tuple<string, string> EskiDemoParolasiniYenile(string tuz, string ozet, bool yonetici)
-        {
-            var eski = new Member { Salt = tuz, PasswordHash = ozet };
-            if (!Verify(eski, yonetici ? "RotaAdmin26!" : "RotaUye26!")) return null;
-            byte[] yeniTuz = new byte[24];
-            using (var rastgeleUretec = RandomNumberGenerator.Create()) rastgeleUretec.GetBytes(yeniTuz);
-            return Tuple.Create(Convert.ToBase64String(yeniTuz), Convert.ToBase64String(Derive(yonetici ? AdminPassword : MemberPassword, yeniTuz)));
-        }
-
         private static bool Verify(Member uye, string parola)
         {
             byte[] beklenen = Convert.FromBase64String(uye.PasswordHash);

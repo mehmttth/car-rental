@@ -16,7 +16,7 @@ namespace arackiralamaotomasyonu
                 Member uye;
                 using (var komut = new NpgsqlCommand(@"SELECT id, ad_soyad, eposta, telefon, dogum_tarihi, ehliyet_tarihi,
                     parola_tuzu, parola_ozeti, yonetici, askida, hatali_giris, kilit_bitis, sifirlama_ozeti, sifirlama_bitis
-                    FROM rotarent.uyeler WHERE eposta_anahtari = @email FOR UPDATE", baglanti, islemBlogu))
+                    FROM driveflow.uyeler WHERE eposta_anahtari = @email FOR UPDATE", baglanti, islemBlogu))
                 {
                     komut.Parameters.AddWithValue("email", epostaAdresi.Trim().ToUpperInvariant());
                     using (var satir = komut.ExecuteReader()) uye = satir.Read() ? ReadMember(satir) : null;
@@ -30,7 +30,7 @@ namespace arackiralamaotomasyonu
         internal byte[] GetPhoto(Guid kimlik)
         {
             using (var baglanti = Open())
-            using (var komut = new NpgsqlCommand("SELECT fotograf FROM rotarent.araclar WHERE id=@id", baglanti))
+            using (var komut = new NpgsqlCommand("SELECT fotograf FROM driveflow.araclar WHERE id=@id", baglanti))
             {
                 komut.Parameters.AddWithValue("id", kimlik);
                 return komut.ExecuteScalar() as byte[];
@@ -40,7 +40,7 @@ namespace arackiralamaotomasyonu
         internal byte[] GetMemberPhoto(Guid kimlik)
         {
             using (var baglanti = Open())
-            using (var komut = new NpgsqlCommand("SELECT profil_fotografi FROM rotarent.uyeler WHERE id=@id", baglanti))
+            using (var komut = new NpgsqlCommand("SELECT profil_fotografi FROM driveflow.uyeler WHERE id=@id", baglanti))
             {
                 komut.Parameters.AddWithValue("id", kimlik);
                 return komut.ExecuteScalar() as byte[];
@@ -78,48 +78,48 @@ namespace arackiralamaotomasyonu
             private static NpgsqlParameter Time(DateTime? value) => Param("time", NpgsqlDbType.TimestampTz, value?.ToUniversalTime());
 
             internal void SetLoginState(Guid kimlik, int sayi, DateTime? sonaKadar)
-                => Change("UPDATE rotarent.uyeler SET hatali_giris=@count,kilit_bitis=@time WHERE id=@id",
+                => Change("UPDATE driveflow.uyeler SET hatali_giris=@count,kilit_bitis=@time WHERE id=@id",
                     Id(kimlik), Param("count", NpgsqlDbType.Integer, sayi), Time(sonaKadar));
 
             internal void SetReset(Guid kimlik, string ozetDegeri, DateTime bitisZamani)
-                => Change("UPDATE rotarent.uyeler SET sifirlama_ozeti=@hash,sifirlama_bitis=@time WHERE id=@id",
+                => Change("UPDATE driveflow.uyeler SET sifirlama_ozeti=@hash,sifirlama_bitis=@time WHERE id=@id",
                     Id(kimlik), Text("hash", ozetDegeri), Time(bitisZamani));
 
             internal void SavePassword(Guid kimlik, string tuz, string ozetDegeri)
-                => Change(@"UPDATE rotarent.uyeler SET parola_tuzu=@salt,parola_ozeti=@hash,hatali_giris=0,
+                => Change(@"UPDATE driveflow.uyeler SET parola_tuzu=@salt,parola_ozeti=@hash,hatali_giris=0,
                     kilit_bitis=NULL,sifirlama_ozeti=NULL,sifirlama_bitis=NULL WHERE id=@id",
                     Id(kimlik), Text("salt", tuz), Text("hash", ozetDegeri));
 
             internal void SavePhone(Guid kimlik, string telefonNo)
-                => Change("UPDATE rotarent.uyeler SET telefon=@phone WHERE id=@id", Id(kimlik), Text("phone", telefonNo));
+                => Change("UPDATE driveflow.uyeler SET telefon=@phone WHERE id=@id", Id(kimlik), Text("phone", telefonNo));
 
             internal void SaveMemberPhoto(Guid kimlik, byte[] baytlar)
-                => Change("UPDATE rotarent.uyeler SET profil_fotografi=@photo WHERE id=@id", Id(kimlik),
+                => Change("UPDATE driveflow.uyeler SET profil_fotografi=@photo WHERE id=@id", Id(kimlik),
                     Param("photo", NpgsqlDbType.Bytea, (object)baytlar ?? DBNull.Value));
 
             internal void SavePhoto(Guid kimlik, byte[] baytlar)
-                => Change("UPDATE rotarent.araclar SET fotograf=@photo WHERE id=@id", Id(kimlik), Param("photo", NpgsqlDbType.Bytea, baytlar));
+                => Change("UPDATE driveflow.araclar SET fotograf=@photo WHERE id=@id", Id(kimlik), Param("photo", NpgsqlDbType.Bytea, baytlar));
 
             internal void SaveDates(Rental kiralama)
-                => Change("UPDATE rotarent.kiralamalar SET alis_tarihi=@start,iade_tarihi=@end WHERE id=@id",
+                => Change("UPDATE driveflow.kiralamalar SET alis_tarihi=@start,iade_tarihi=@end WHERE id=@id",
                     Id(kiralama.Id), Param("start", NpgsqlDbType.Date, kiralama.Start.Date), Param("end", NpgsqlDbType.Date, kiralama.End.Date));
 
             internal void SaveBilling(Rental r)
-                => Change(@"UPDATE rotarent.kiralamalar SET gecikme_ucreti=@late,odeme_durumu=@payment,tahsilat=@total,
+                => Change(@"UPDATE driveflow.kiralamalar SET gecikme_ucreti=@late,odeme_durumu=@payment,tahsilat=@total,
                     depozito=@deposit,depozito_durumu=@deposit_state WHERE id=@id",
                     Id(r.Id), Number("late", r.LateFee), Status("payment", (short)r.Payment), Number("total", r.Collected),
                     Number("deposit", r.Deposit), Status("deposit_state", (short)r.DepositState));
 
             internal void RentalEvent(Guid kiralama, Guid islemYapan, string eylem, string gerekceMetni)
-                => Change("INSERT INTO rotarent.kiralama_gecmisi(kiralama_id,uye_id,islem,gerekce) VALUES(@id,@actor,@action,@reason)",
+                => Change("INSERT INTO driveflow.kiralama_gecmisi(kiralama_id,uye_id,islem,gerekce) VALUES(@id,@actor,@action,@reason)",
                     Id(kiralama), Param("actor", NpgsqlDbType.Uuid, islemYapan), Text("action", eylem), Text("reason", gerekceMetni));
 
             internal void MaintenanceEvent(Guid aracKaydi, Guid islemYapan, FleetStatus hal, string gerekceMetni)
-                => Change("INSERT INTO rotarent.bakim_gecmisi(arac_id,gorevli_id,durum,gerekce) VALUES(@id,@actor,@state,@reason)",
+                => Change("INSERT INTO driveflow.bakim_gecmisi(arac_id,gorevli_id,durum,gerekce) VALUES(@id,@actor,@state,@reason)",
                     Id(aracKaydi), Param("actor", NpgsqlDbType.Uuid, islemYapan), Status("state", (short)hal), Text("reason", gerekceMetni));
 
             internal void InsertInspection(Guid kiralama, Guid islemYapan, bool iadeMi, VehicleInspection kontrolKaydi)
-                => Change(@"INSERT INTO rotarent.arac_kontrolleri(kiralama_id,iade,kilometre,yakit,hasar,notlar,gorevli_id)
+                => Change(@"INSERT INTO driveflow.arac_kontrolleri(kiralama_id,iade,kilometre,yakit,hasar,notlar,gorevli_id)
                     VALUES(@id,@returning,@km,@fuel,@damage,@note,@actor)",
                     Id(kiralama), Param("returning", NpgsqlDbType.Boolean, iadeMi), Param("km", NpgsqlDbType.Integer, kontrolKaydi.Odometer),
                     Status("fuel", (short)kontrolKaydi.Fuel), Text("damage", kontrolKaydi.Damage), Text("note", kontrolKaydi.Note),
@@ -128,7 +128,7 @@ namespace arackiralamaotomasyonu
             internal List<VehicleInspection> ReadInspections(Guid kimlik)
             {
                 const string sql = @"SELECT k.iade,k.kilometre,k.yakit,k.hasar,k.notlar,k.tarih,u.ad_soyad
-                    FROM rotarent.arac_kontrolleri k JOIN rotarent.uyeler u ON k.gorevli_id=u.id WHERE k.kiralama_id=@id ORDER BY k.iade";
+                    FROM driveflow.arac_kontrolleri k JOIN driveflow.uyeler u ON k.gorevli_id=u.id WHERE k.kiralama_id=@id ORDER BY k.iade";
                 var sonuc = new List<VehicleInspection>();
                 using (var kmt = new NpgsqlCommand(sql, baglanti, islemBlogu))
                 {
@@ -146,10 +146,10 @@ namespace arackiralamaotomasyonu
             internal List<OperationEvent> ReadEvents(Guid kimlik, bool bakim)
             {
                 string sql = bakim
-                    ? @"SELECT b.tarih,u.ad_soyad,b.durum,b.gerekce FROM rotarent.bakim_gecmisi b
-                        JOIN rotarent.uyeler u ON b.gorevli_id=u.id WHERE b.arac_id=@id ORDER BY b.sira DESC"
-                    : @"SELECT k.tarih,coalesce(u.ad_soyad,'—'),k.islem,k.gerekce FROM rotarent.kiralama_gecmisi k
-                        LEFT JOIN rotarent.uyeler u ON k.uye_id=u.id WHERE k.kiralama_id=@id ORDER BY k.sira DESC";
+                    ? @"SELECT b.tarih,u.ad_soyad,b.durum,b.gerekce FROM driveflow.bakim_gecmisi b
+                        JOIN driveflow.uyeler u ON b.gorevli_id=u.id WHERE b.arac_id=@id ORDER BY b.sira DESC"
+                    : @"SELECT k.tarih,coalesce(u.ad_soyad,'—'),k.islem,k.gerekce FROM driveflow.kiralama_gecmisi k
+                        LEFT JOIN driveflow.uyeler u ON k.uye_id=u.id WHERE k.kiralama_id=@id ORDER BY k.sira DESC";
                 var sonuc = new List<OperationEvent>();
                 using (var kmt = new NpgsqlCommand(sql, baglanti, islemBlogu))
                 {

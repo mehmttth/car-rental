@@ -24,7 +24,7 @@ namespace arackiralamaotomasyonu
                 hata is FormatException || hata is System.IO.IOException || hata is UnauthorizedAccessException ||
                 hata is System.Security.Cryptography.CryptographicException || hata is System.ComponentModel.Win32Exception)
             {
-                acilis?.Kapat();
+                acilis?.HemenKapat();
                 string detay = hata is PostgresException pgHata ? "PostgreSQL hata kodu: " + pgHata.SqlState :
                     hata is NpgsqlException ? "Sunucu adresini, kullanıcıyı ve sunucunun çalıştığını kontrol edin." : hata.Message;
                 MessageBox.Show("DriveFlow PostgreSQL veritabanını açamadı.\n" + detay,
@@ -33,9 +33,9 @@ namespace arackiralamaotomasyonu
             }
             acilis?.DurumYaz("Arayüz hazırlanıyor…");
             var anaPencere = new Form1(depo);
-            // Açılış ekranı "Hazır" yazıp kaybolunca ana pencere öne alınır.
-            anaPencere.Shown += (gonderen, e) =>
-                acilis?.Kapat(() => anaPencere.BeginInvoke((Action)(() => anaPencere.Activate())));
+            // Açılış ekranı %100'e ulaşıp yumuşakça kapandıktan sonra giriş penceresi açılır.
+            acilis?.KapatVeBekle();
+            anaPencere.Shown += (gonderen, e) => anaPencere.Activate();
             Application.Run(anaPencere);
         }
     }

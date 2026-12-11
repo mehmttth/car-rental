@@ -24,6 +24,7 @@ namespace arackiralamaotomasyonu
             this.rolEtiket = new Label();
             this.anasayfaButton = new arackiralamaotomasyonu.YuvarlakDugme();
             this.katalogButton = new arackiralamaotomasyonu.YuvarlakDugme();
+            this.ofislerButton = new YuvarlakDugme();
             this.kiralamaButton = new arackiralamaotomasyonu.YuvarlakDugme();
             this.profilButton = new arackiralamaotomasyonu.YuvarlakDugme();
             this.cikisButton = new arackiralamaotomasyonu.YuvarlakDugme();
@@ -73,6 +74,7 @@ namespace arackiralamaotomasyonu
             this.menuPanel.Controls.Add(this.rolEtiket);
             this.menuPanel.Controls.Add(this.anasayfaButton);
             this.menuPanel.Controls.Add(this.katalogButton);
+            this.menuPanel.Controls.Add(this.ofislerButton);
             this.menuPanel.Controls.Add(this.kiralamaButton);
             this.menuPanel.Controls.Add(this.profilButton);
             this.menuPanel.Controls.Add(this.cikisButton);
@@ -140,13 +142,28 @@ namespace arackiralamaotomasyonu
             // 
             // kiralamaButton
             // 
+            this.ofislerButton.BackColor = Color.FromArgb(10, 37, 64);
+            this.ofislerButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            this.ofislerButton.ForeColor = Color.FromArgb(214, 226, 243);
+            this.ofislerButton.Location = new Point(12, 196);
+            this.ofislerButton.Name = "ofislerButton";
+            this.ofislerButton.Size = new Size(184, 44);
+            this.ofislerButton.TabIndex = 3;
+            this.ofislerButton.Text = "Ofislerimiz";
+            this.ofislerButton.UseMnemonic = false;
+            this.ofislerButton.UseVisualStyleBackColor = false;
+            this.ofislerButton.TextAlign = ContentAlignment.MiddleLeft;
+            this.ofislerButton.Padding = new Padding(16, 0, 0, 0);
+            this.ofislerButton.Ikon = IkonTuru.Konum;
+            this.ofislerButton.Click += new EventHandler(this.ofislerButton_Click);
+
             this.kiralamaButton.BackColor = Color.FromArgb(10, 37, 64);
             this.kiralamaButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             this.kiralamaButton.ForeColor = Color.FromArgb(214, 226, 243);
-            this.kiralamaButton.Location = new Point(12, 196);
+            this.kiralamaButton.Location = new Point(12, 246);
             this.kiralamaButton.Name = "kiralamaButton";
             this.kiralamaButton.Size = new Size(184, 44);
-            this.kiralamaButton.TabIndex = 3;
+            this.kiralamaButton.TabIndex = 4;
             this.kiralamaButton.Text = "Kiralamalarım";
             this.kiralamaButton.UseMnemonic = false;
             this.kiralamaButton.UseVisualStyleBackColor = false;
@@ -160,10 +177,10 @@ namespace arackiralamaotomasyonu
             this.profilButton.BackColor = Color.FromArgb(10, 37, 64);
             this.profilButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             this.profilButton.ForeColor = Color.FromArgb(214, 226, 243);
-            this.profilButton.Location = new Point(12, 246);
+            this.profilButton.Location = new Point(12, 296);
             this.profilButton.Name = "profilButton";
             this.profilButton.Size = new Size(184, 44);
-            this.profilButton.TabIndex = 4;
+            this.profilButton.TabIndex = 5;
             this.profilButton.Text = "Profilim";
             this.profilButton.UseMnemonic = false;
             this.profilButton.UseVisualStyleBackColor = false;
@@ -574,6 +591,7 @@ namespace arackiralamaotomasyonu
         private Label rolEtiket;
         private YuvarlakDugme anasayfaButton;
         private YuvarlakDugme katalogButton;
+        private YuvarlakDugme ofislerButton;
         private YuvarlakDugme kiralamaButton;
         private YuvarlakDugme profilButton;
         private YuvarlakDugme cikisButton;

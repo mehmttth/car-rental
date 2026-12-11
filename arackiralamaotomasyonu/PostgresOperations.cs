@@ -100,9 +100,29 @@ namespace arackiralamaotomasyonu
             internal void SavePhoto(Guid kimlik, byte[] baytlar)
                 => Change("UPDATE driveflow.araclar SET fotograf=@photo WHERE id=@id", Id(kimlik), Param("photo", NpgsqlDbType.Bytea, baytlar));
 
+            internal void SaveMonthlyRates(Vehicle arac)
+                => Change(@"UPDATE driveflow.araclar SET aylik_1_2=@short, aylik_3_4=@medium, aylik_5_6=@long WHERE id=@id",
+                    Id(arac.Id), Param("short", NpgsqlDbType.Numeric, arac.MonthlyRate1To2),
+                    Param("medium", NpgsqlDbType.Numeric, arac.MonthlyRate3To4), Param("long", NpgsqlDbType.Numeric, arac.MonthlyRate5To6));
+
+            internal (string Name, string TaxNumber) ReadCompany(Guid kimlik)
+            {
+                using (var komut = new NpgsqlCommand(@"SELECT sirket_unvani, vergi_numarasi
+                    FROM driveflow.kiralamalar WHERE id=@id", baglanti, islemBlogu))
+                {
+                    komut.Parameters.Add(Id(kimlik));
+                    using (var satir = komut.ExecuteReader())
+                    {
+                        if (!satir.Read()) throw new InvalidOperationException("Kiralama kaydı bulunamadı.");
+                        return (satir.GetString(0), satir.GetString(1));
+                    }
+                }
+            }
+
             internal void SaveDates(Rental kiralama)
-                => Change("UPDATE driveflow.kiralamalar SET alis_tarihi=@start,iade_tarihi=@end WHERE id=@id",
-                    Id(kiralama.Id), Param("start", NpgsqlDbType.Date, kiralama.Start.Date), Param("end", NpgsqlDbType.Date, kiralama.End.Date));
+                => Change("UPDATE driveflow.kiralamalar SET alis_tarihi=@start,iade_tarihi=@end,paket_ay=@months WHERE id=@id",
+                    Id(kiralama.Id), Param("start", NpgsqlDbType.Date, kiralama.Start.Date), Param("end", NpgsqlDbType.Date, kiralama.End.Date),
+                    Status("months", kiralama.PackageMonths));
 
             internal void SaveBilling(Rental r)
                 => Change(@"UPDATE driveflow.kiralamalar SET gecikme_ucreti=@late,odeme_durumu=@payment,tahsilat=@total,

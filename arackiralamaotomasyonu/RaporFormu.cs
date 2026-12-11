@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -70,14 +70,16 @@ namespace arackiralamaotomasyonu
         private IEnumerable<string[]> CsvRows()
         {
             yield return new[] { "Kod", "Üye", "Araç", "Plaka", "Şube", "Alış", "İade", "Durum", "Bedel (TL)",
-                "Gecikme (TL)", "Ödeme", "Net tahsilat (TL)", "Depozito (TL)", "Depozito durumu" };
+                "Gecikme (TL)", "Ödeme", "Net tahsilat (TL)", "Depozito (TL)", "Depozito durumu", "Kiralama türü", "Paket (ay)", "Aylık tarife (TL)" };
             foreach (var r in sonuclar)
                 yield return new[] { r.Code, MemberName(r), r.VehicleName, r.Plate, r.Branch,
                     r.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), r.End.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                     FormTools.RentalLabel(r.Status), r.Total.ToString("0.00", FormTools.Turkish),
                     RentalStore.EstimatedLateFee(r).ToString("0.00", FormTools.Turkish), RentalStore.PaymentLabel(r.Payment),
                     Net(r).ToString("0.00", FormTools.Turkish), r.Deposit.ToString("0.00", FormTools.Turkish),
-                    RentalStore.PaymentLabel(r.DepositState, true) };
+                    RentalStore.PaymentLabel(r.DepositState, true), r.IsCorporate ? "Kurumsal" : "Bireysel",
+                    r.PackageMonths > 0 ? r.PackageMonths.ToString(CultureInfo.InvariantCulture) : "",
+                    r.PackageMonths > 0 ? r.PackageMonthlyRate.ToString("0.00", FormTools.Turkish) : "" };
         }
 
         private void listeleButton_Click(object gonderen, EventArgs e)

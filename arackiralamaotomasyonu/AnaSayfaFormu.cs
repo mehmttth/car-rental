@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -25,7 +25,7 @@ namespace arackiralamaotomasyonu
             this.cikisYap = cikisYap;
             baslik.Text = "Merhaba, " + uye.Name.Split(' ')[0];
             sayfalar.AttachMenu(this, menuPanel, anasayfaButton, (WorkspacePage.Catalog, katalogButton),
-                (WorkspacePage.MyRentals, kiralamaButton), (WorkspacePage.Profile, profilButton));
+                (WorkspacePage.Offices, ofislerButton), (WorkspacePage.MyRentals, kiralamaButton), (WorkspacePage.Profile, profilButton));
         }
 
         internal void RefreshPage()
@@ -50,6 +50,7 @@ namespace arackiralamaotomasyonu
 
         private void anasayfaButton_Click(object gonderen, EventArgs e) => sayfalar.GoTo(WorkspacePage.Home);
         private void katalogButton_Click(object gonderen, EventArgs e) => sayfalar.GoTo(WorkspacePage.Catalog);
+        private void ofislerButton_Click(object gonderen, EventArgs e) => sayfalar.GoTo(WorkspacePage.Offices);
         private void kiralamaButton_Click(object gonderen, EventArgs e) => sayfalar.GoTo(WorkspacePage.MyRentals);
         private void profilButton_Click(object gonderen, EventArgs e) => sayfalar.GoTo(WorkspacePage.Profile);
         private void cikisButton_Click(object gonderen, EventArgs e) => cikisYap();

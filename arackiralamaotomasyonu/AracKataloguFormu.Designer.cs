@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
@@ -247,7 +247,7 @@ namespace arackiralamaotomasyonu
             this.subeCombo.AccessibleName = "Teslim şubesi";
             this.subeCombo.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point);
             this.subeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
-            this.subeCombo.Items.AddRange(new object[] { "Tüm şubeler", "İstanbul · Kadıköy", "İstanbul · Havalimanı", "Ankara · Çankaya" });
+            this.subeCombo.Items.Add("Tüm şubeler");
             this.subeCombo.TabIndex = 5;
             // 
             // alisTarihEtiket

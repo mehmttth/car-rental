@@ -18,6 +18,7 @@ namespace arackiralamaotomasyonu
             {
                 "REZERVASYON ÖZETİ  ·  " + r.Code, "",
                 "Üye: " + detaylar.Member,
+                "Kiralama türü: " + (r.IsCorporate ? "Kurumsal" : "Bireysel"),
                 "Araç: " + r.VehicleName + " · " + r.Plate,
                 "Şube: " + r.Branch,
                 "Planlanan alış: " + FormTools.Date(r.Start),
@@ -30,6 +31,16 @@ namespace arackiralamaotomasyonu
                 "Ödeme: " + RentalStore.PaymentLabel(r.Payment) + " · " + FormTools.Money(r.Collected),
                 "Depozito: " + RentalStore.PaymentLabel(r.DepositState, true) + " · " + FormTools.Money(r.Deposit)
             };
+            if (r.IsCorporate)
+            {
+                satirlar.Insert(4, "Şirket: " + detaylar.CompanyName);
+                satirlar.Insert(5, "Vergi kimlik numarası: " + detaylar.TaxNumber);
+            }
+            if (r.PackageMonths > 0)
+                satirlar.Add("Kurumsal paket: " + r.PackageMonths + " ay · " + FormTools.Money(r.PackageMonthlyRate) + " / ay");
+            var indirim = Rental.DiscountFor(r.Start, r.End, r.DailyRate, r.WeekendDiscountPercent);
+            if (indirim > 0) satirlar.Add("Kiralama bedeline uygulanan hafta sonu indirimi: " + FormTools.Money(indirim));
+
             foreach (var i in detaylar.Inspections)
             {
                 satirlar.Add("");

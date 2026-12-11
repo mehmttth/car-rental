@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
@@ -58,7 +58,7 @@ namespace arackiralamaotomasyonu
                     int gecikmeli = r.Status == RentalStatus.Active ? RentalStore.LateDays(r.End, DateTime.Today) : 0;
                     if (gecikenCheck.Checked && gecikmeli == 0) continue;
                     if (!FormTools.Matches(arama.Text, r.Code, r.Plate, r.VehicleName, MemberName(r.MemberId))) continue;
-                    FormTools.AddRow(kiralamaGrid, r, r.Code, MemberName(r.MemberId), r.VehicleName,
+                    FormTools.AddRow(kiralamaGrid, r, r.Code, MemberName(r.MemberId) + (r.IsCorporate ? " · Kurumsal" : ""), r.VehicleName,
                         r.Start.ToString("dd.MM.yyyy"), r.End.ToString("dd.MM.yyyy"),
                         FormTools.Money(r.Total + RentalStore.EstimatedLateFee(r)),
                         gecikmeli > 0 ? gecikmeli + " gün gecikti" : FormTools.RentalLabel(r.Status));

@@ -110,6 +110,7 @@ namespace arackiralamaotomasyonu
                 var ana = new AnaSayfaFormu(depo, uye, sayfalar, ShowLogin);
                 sayfalar.AddPage(WorkspacePage.Home, () => ana, f => ((AnaSayfaFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.Catalog, () => new AracKataloguFormu(depo, uye, sayfalar), f => ((AracKataloguFormu)f).RefreshPage());
+                sayfalar.AddPage(WorkspacePage.Offices, () => new OfislerFormu(sayfalar));
                 sayfalar.AddPage(WorkspacePage.MyRentals, () => new KiralamalarimFormu(depo, uye, sayfalar), f => ((KiralamalarimFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.Profile, () => new ProfilFormu(depo, uye, sayfalar), f => ((ProfilFormu)f).RefreshPage());
             }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -22,6 +22,7 @@ namespace arackiralamaotomasyonu
         private DateTime alisGunu;
         private DateTime iadeTarihi;
         private int sayfa;
+        private bool ofisSeciliyor;
 
         public AracKataloguFormu()
         {
@@ -47,17 +48,34 @@ namespace arackiralamaotomasyonu
             alisTarih.Value = DateTime.Today;
             iadeTarih.MinDate = DateTime.Today.AddDays(1);
             iadeTarih.Value = iadeTarih.MinDate;
+            subeCombo.Items.AddRange(RentalStore.Branches);
             sinifCombo.SelectedIndex = subeCombo.SelectedIndex = siralaCombo.SelectedIndex = 0;
+            aciklama.Text = "Hafta sonu kampanyası · Cumartesi ve pazar günlerinde %" + RentalStore.WeekendCampaignPercent + " indirim.";
+            aciklama.ForeColor = Tema.KoyuMavi;
 
             // Filtreler değişince liste hemen güncellenir ("Araçları filtrele" düğmesine basmak gerekmez).
             // Olaylar ilk değerler atandıktan sonra bağlanır ki kurulum sırasında gereksiz yükleme olmasın.
-            EventHandler filtreDegisti = (gonderen, e) => ApplyFilters();
+            EventHandler filtreDegisti = (gonderen, e) => { if (!ofisSeciliyor) ApplyFilters(); };
             musaitCheck.CheckedChanged += filtreDegisti;
             sinifCombo.SelectedIndexChanged += filtreDegisti;
             subeCombo.SelectedIndexChanged += filtreDegisti;
             siralaCombo.SelectedIndexChanged += filtreDegisti;
             alisTarih.ValueChanged += filtreDegisti;
             iadeTarih.ValueChanged += filtreDegisti;
+        }
+
+        internal void SelectOffice(string sube)
+        {
+            ofisSeciliyor = true;
+            try
+            {
+                aramaText.Clear();
+                sinifCombo.SelectedIndex = 0;
+                subeCombo.SelectedItem = sube;
+                sayfa = 0;
+                AutoScrollPosition = Point.Empty;
+            }
+            finally { ofisSeciliyor = false; }
         }
 
         internal void RefreshPage()

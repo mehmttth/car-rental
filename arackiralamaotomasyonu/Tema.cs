@@ -436,4 +436,153 @@ namespace arackiralamaotomasyonu
             return yatay | TextFormatFlags.VerticalCenter;
         }
     }
+
+    /// <summary>Canlı parola gücü çubuğu ve kural listesi. Yalnızca Guncelle çağrıldığında yeniden çizilir.</summary>
+    internal sealed class ParolaGucuPaneli : Control
+    {
+        private static readonly Color Kirmizi = Color.FromArgb(220, 38, 38);
+        private static readonly Color Kehribar = Color.FromArgb(245, 158, 11);
+        private static readonly Color Yesil = Color.FromArgb(22, 163, 74);
+        private static readonly Color PasifMetin = Color.FromArgb(100, 116, 139);
+        private static readonly Color BosCubuk = Color.FromArgb(226, 232, 240);
+
+        private readonly Font etiketYazi;
+        private readonly Font kuralYazi;
+        private ParolaDurumu durum = RentalStore.EvaluatePassword("");
+        private string sonParola = "";
+        private string sonTekrar;
+
+        internal ParolaGucuPaneli()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+                     ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
+            TabStop = false;
+            Height = 60;
+            etiketYazi = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            kuralYazi = new Font("Segoe UI", 8.25F, FontStyle.Regular);
+        }
+
+        internal void Guncelle(string parola, string tekrar = null)
+        {
+            parola = parola ?? "";
+            if (string.Equals(parola, sonParola, StringComparison.Ordinal) &&
+                string.Equals(tekrar, sonTekrar, StringComparison.Ordinal))
+                return;
+            sonParola = parola;
+            sonTekrar = tekrar;
+            durum = RentalStore.EvaluatePassword(parola);
+            Invalidate();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                etiketYazi.Dispose();
+                kuralYazi.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.Clear(Tema.DisZemin(this));
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Color aktifRenk = BosCubuk;
+            string seviyeMetni = "";
+            int doluSegment = 0;
+
+            if (!durum.BosMu)
+            {
+                if (!durum.BoslukYok || durum.Puan <= 1)
+                {
+                    aktifRenk = Kirmizi;
+                    seviyeMetni = "Zayıf";
+                    doluSegment = durum.BoslukYok ? 1 : 0;
+                }
+                else if (durum.Puan == 2)
+                {
+                    aktifRenk = Kehribar;
+                    seviyeMetni = "Orta";
+                    doluSegment = 2;
+                }
+                else if (durum.Puan == 3)
+                {
+                    aktifRenk = Tema.Mavi;
+                    seviyeMetni = "İyi";
+                    doluSegment = 3;
+                }
+                else
+                {
+                    aktifRenk = Yesil;
+                    seviyeMetni = "Güçlü";
+                    doluSegment = 4;
+                }
+            }
+
+            const int etiketGenislik = 56;
+            const int cubukBosluk = 5;
+            int cubukToplamGenislik = Math.Max(40, Width - etiketGenislik - 8);
+            float segmentGenislik = (cubukToplamGenislik - cubukBosluk * 3) / 4f;
+            const float cubukY = 4.5f;
+            const float cubukYukseklik = 5.5f;
+
+            using (var bosFirca = new SolidBrush(BosCubuk))
+            using (var aktifFirca = new SolidBrush(aktifRenk))
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = i * (segmentGenislik + cubukBosluk);
+                    var parca = new RectangleF(x, cubukY, segmentGenislik, cubukYukseklik);
+                    using (var yol = Tema.YuvarlakYol(parca, 2.5f))
+                        g.FillPath(i < doluSegment ? aktifFirca : bosFirca, yol);
+                }
+            }
+
+            if (seviyeMetni.Length > 0)
+            {
+                var seviyeAlani = new Rectangle(Width - etiketGenislik, 0, etiketGenislik, 15);
+                TextRenderer.DrawText(g, seviyeMetni, etiketYazi, seviyeAlani, aktifRenk,
+                    TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+            }
+
+            int sutunGenislik = Math.Max(60, Width / 2);
+            KuralCiz(g, 0, 17, sutunGenislik - 4, "8+ karakter", durum.UzunlukTamam);
+            KuralCiz(g, sutunGenislik, 17, Width - sutunGenislik, "Büyük ve küçük harf", durum.BuyukHarfVar && durum.KucukHarfVar);
+            KuralCiz(g, 0, 32, sutunGenislik - 4, "En az 1 rakam", durum.RakamVar);
+            KuralCiz(g, sutunGenislik, 32, Width - sutunGenislik, "Özel karakter (!@#…)", durum.OzelKarakterVar);
+
+            string ipucu = null;
+            Color ipucuRengi = PasifMetin;
+            if (!durum.BoslukYok)
+            {
+                ipucu = "Boşluk kullanılamaz";
+                ipucuRengi = Kirmizi;
+            }
+            else if (!string.IsNullOrEmpty(sonTekrar))
+            {
+                bool eslesiyor = string.Equals(sonParola, sonTekrar, StringComparison.Ordinal);
+                ipucu = eslesiyor ? "Parolalar eşleşiyor" : "Parolalar eşleşmiyor";
+                ipucuRengi = eslesiyor ? Yesil : Kirmizi;
+            }
+
+            if (ipucu != null)
+            {
+                var ipucuAlani = new Rectangle(0, 46, Width, 14);
+                TextRenderer.DrawText(g, ipucu, etiketYazi, ipucuAlani, ipucuRengi,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+            }
+        }
+
+        private void KuralCiz(Graphics g, int x, int y, int genislik, string metin, bool tamam)
+        {
+            Color renk = tamam ? Yesil : PasifMetin;
+            string onEk = tamam ? "✓ " : "• ";
+            var alan = new Rectangle(x, y, Math.Max(1, genislik), 15);
+            TextRenderer.DrawText(g, onEk + metin, kuralYazi, alan, renk,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        }
+    }
 }

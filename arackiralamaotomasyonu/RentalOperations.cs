@@ -36,6 +36,19 @@ namespace arackiralamaotomasyonu
         internal List<OperationEvent> Events { get; set; }
     }
 
+    internal struct ParolaDurumu
+    {
+        internal bool BosMu { get; set; }
+        internal bool UzunlukTamam { get; set; }
+        internal bool BuyukHarfVar { get; set; }
+        internal bool KucukHarfVar { get; set; }
+        internal bool RakamVar { get; set; }
+        internal bool OzelKarakterVar { get; set; }
+        internal bool BoslukYok { get; set; }
+        internal int Puan { get; set; }
+        internal bool Gecerli => !BosMu && UzunlukTamam && BuyukHarfVar && KucukHarfVar && RakamVar && OzelKarakterVar && BoslukYok;
+    }
+
     internal sealed partial class RentalStore
     {
         internal static bool DemoEnabled => !string.Equals(
@@ -270,10 +283,60 @@ namespace arackiralamaotomasyonu
                 throw new InvalidOperationException("En az 10 rakam içeren geçerli bir telefon numarası yazın.");
         }
 
+        internal static ParolaDurumu EvaluatePassword(string parola)
+        {
+            parola = parola ?? "";
+            bool bosMu = parola.Length == 0;
+            bool uzunlukTamam = parola.Length >= 8 && parola.Length <= 120;
+            bool buyukHarfVar = parola.Any(char.IsUpper);
+            bool kucukHarfVar = parola.Any(char.IsLower);
+            bool rakamVar = parola.Any(char.IsDigit);
+            bool ozelKarakterVar = parola.Any(c => !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c));
+            bool boslukYok = !parola.Any(char.IsWhiteSpace);
+
+            int puan = 0;
+            if (!bosMu && boslukYok)
+            {
+                if (uzunlukTamam) puan++;
+                if (buyukHarfVar && kucukHarfVar) puan++;
+                if (rakamVar) puan++;
+                if (ozelKarakterVar) puan++;
+            }
+
+            return new ParolaDurumu
+            {
+                BosMu = bosMu,
+                UzunlukTamam = uzunlukTamam,
+                BuyukHarfVar = buyukHarfVar,
+                KucukHarfVar = kucukHarfVar,
+                RakamVar = rakamVar,
+                OzelKarakterVar = ozelKarakterVar,
+                BoslukYok = boslukYok,
+                Puan = puan
+            };
+        }
+
         private static void ValidatePassword(string parola)
         {
-            if (parola.Length < 8 || parola.Length > 120)
+            var durum = EvaluatePassword(parola);
+            if (!durum.BoslukYok)
+                throw new InvalidOperationException("Parola boşluk içeremez.");
+            if (!durum.UzunlukTamam)
                 throw new InvalidOperationException("Parolanız 8–120 karakter olmalı.");
+
+            var eksikler = new List<string>();
+            if (!durum.BuyukHarfVar) eksikler.Add("bir büyük harf");
+            if (!durum.KucukHarfVar) eksikler.Add("bir küçük harf");
+            if (!durum.RakamVar) eksikler.Add("bir rakam");
+            if (!durum.OzelKarakterVar) eksikler.Add("bir özel karakter (!@#$% vb.)");
+
+            if (eksikler.Count > 0)
+            {
+                string liste = eksikler.Count == 1
+                    ? eksikler[0]
+                    : string.Join(", ", eksikler.Take(eksikler.Count - 1)) + " ve " + eksikler[eksikler.Count - 1];
+                throw new InvalidOperationException("Parolanız en az " + liste + " içermeli.");
+            }
         }
 
         private static string TrimNote(string value, bool kirp = false)

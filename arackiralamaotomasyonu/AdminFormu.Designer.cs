@@ -220,6 +220,22 @@ namespace arackiralamaotomasyonu
             this.raporButton.Ikon = arackiralamaotomasyonu.IkonTuru.Rapor;
             this.raporButton.Click += new EventHandler(this.raporButton_Click);
             // 
+            // ofislerButton
+            //
+            this.ofislerButton = new YuvarlakDugme
+            {
+                BackColor = Color.FromArgb(10, 37, 64),
+                ForeColor = Color.FromArgb(214, 226, 243),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Location = new Point(12, 346), Size = new Size(184, 44),
+                Name = "ofislerButton", TabIndex = 6, Text = "Ofislerimiz",
+                UseMnemonic = false, UseVisualStyleBackColor = false,
+                TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(16, 0, 0, 0),
+                Ikon = IkonTuru.Konum
+            };
+            this.ofislerButton.Click += new EventHandler(this.ofislerButton_Click);
+            this.menuPanel.Controls.Add(this.ofislerButton);
+            //
             // cikisButton
             // 
             this.cikisButton.BackColor = Color.FromArgb(22, 52, 86);
@@ -228,7 +244,7 @@ namespace arackiralamaotomasyonu
             this.cikisButton.Location = new Point(12, 632);
             this.cikisButton.Name = "cikisButton";
             this.cikisButton.Size = new Size(184, 44);
-            this.cikisButton.TabIndex = 6;
+            this.cikisButton.TabIndex = 7;
             this.cikisButton.Text = "Oturumu kapat";
             this.cikisButton.UseMnemonic = false;
             this.cikisButton.UseVisualStyleBackColor = false;
@@ -894,6 +910,7 @@ namespace arackiralamaotomasyonu
         private YuvarlakDugme kiralamaButton;
         private YuvarlakDugme uyeButton;
         private YuvarlakDugme raporButton;
+        private YuvarlakDugme ofislerButton;
         private YuvarlakDugme cikisButton;
         private TableLayoutPanel icerikDuzeni;
         private Panel ustPanel;

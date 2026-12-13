@@ -399,7 +399,7 @@ namespace arackiralamaotomasyonu
             this.Controls.Add(this.durumNot);
             this.Controls.Add(new Label
             {
-                Location = new Point(22, 626), Size = new Size(550, 23), Text = "Kurumsal aylık tarifeler",
+                Location = new Point(22, 626), Size = new Size(550, 23), Text = "Aylık paket tarifeleri",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold), ForeColor = Tema.Murekkep
             });
             this.aylik1Etiket = new Label { Location = new Point(22, 653), Size = new Size(172, 21), Text = "1–2 ay · TL / ay" };

@@ -100,6 +100,7 @@ namespace arackiralamaotomasyonu
             {
                 var ana = new AdminFormu(depo, uye, sayfalar, ShowLogin);
                 sayfalar.AddPage(WorkspacePage.Home, () => ana, f => ((AdminFormu)f).RefreshPage());
+                sayfalar.AddPage(WorkspacePage.Offices, () => new OfislerFormu(depo, uye, sayfalar), f => ((OfislerFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.Fleet, () => new FiloYonetimiFormu(depo, uye, sayfalar), f => ((FiloYonetimiFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.RentalManagement, () => new KiralamaYonetimiFormu(depo, uye, sayfalar), f => ((KiralamaYonetimiFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.Members, () => new UyeYonetimiFormu(depo, uye, sayfalar), f => ((UyeYonetimiFormu)f).RefreshPage());
@@ -110,7 +111,7 @@ namespace arackiralamaotomasyonu
                 var ana = new AnaSayfaFormu(depo, uye, sayfalar, ShowLogin);
                 sayfalar.AddPage(WorkspacePage.Home, () => ana, f => ((AnaSayfaFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.Catalog, () => new AracKataloguFormu(depo, uye, sayfalar), f => ((AracKataloguFormu)f).RefreshPage());
-                sayfalar.AddPage(WorkspacePage.Offices, () => new OfislerFormu(sayfalar));
+                sayfalar.AddPage(WorkspacePage.Offices, () => new OfislerFormu(depo, uye, sayfalar), f => ((OfislerFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.MyRentals, () => new KiralamalarimFormu(depo, uye, sayfalar), f => ((KiralamalarimFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.Profile, () => new ProfilFormu(depo, uye, sayfalar), f => ((ProfilFormu)f).RefreshPage());
             }

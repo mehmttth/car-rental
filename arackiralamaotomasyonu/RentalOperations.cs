@@ -32,8 +32,6 @@ namespace arackiralamaotomasyonu
     {
         internal Rental Rental { get; set; }
         internal string Member { get; set; }
-        internal string CompanyName { get; set; }
-        internal string TaxNumber { get; set; }
         internal List<VehicleInspection> Inspections { get; set; }
         internal List<OperationEvent> Events { get; set; }
     }
@@ -92,11 +90,9 @@ namespace arackiralamaotomasyonu
             return veritabani.ReadRelated((veri, okuyucu) =>
             {
                 var kiralama = RequireRental(veri, islemYapan, kimlik);
-                var sirket = kiralama.IsCorporate ? okuyucu.ReadCompany(kimlik) : (Name: (string)null, TaxNumber: (string)null);
                 return new RentalDetails
                 {
                     Rental = kiralama, Member = veri.Members.Single(m => m.Id == kiralama.MemberId).Name,
-                    CompanyName = sirket.Name, TaxNumber = sirket.TaxNumber,
                     Inspections = okuyucu.ReadInspections(kimlik), Events = okuyucu.ReadEvents(kimlik, false)
                 };
             });
@@ -126,6 +122,8 @@ namespace arackiralamaotomasyonu
                 if (!BlocksDates(r.Status)) throw new InvalidOperationException("Bu kiralamanın tarihleri değiştirilemez.");
                 if (aktif && (baslangicTarihi != r.Start || bitisTarihi <= r.End || bitisTarihi <= DateTime.Today))
                     throw new InvalidOperationException("Teslim edilmiş araç için yalnızca iade tarihi ileri alınabilir.");
+                if (r.HistoricalTotal.HasValue)
+                    throw new InvalidOperationException("Sabit bedelli eski kiralamanın tarihleri değiştirilemez.");
                 if (!aktif && baslangicTarihi < DateTime.Today)
                     throw new InvalidOperationException("Bugünden başlayan veya ileri tarihli bir alış günü seçin.");
                 short yeniPaketAy = 0;
@@ -133,7 +131,7 @@ namespace arackiralamaotomasyonu
                 {
                     yeniPaketAy = Rental.PackageTerm(baslangicTarihi, bitisTarihi);
                     if ((!aktif && yeniPaketAy != r.PackageMonths) || (aktif && yeniPaketAy <= r.PackageMonths))
-                        throw new InvalidOperationException("Aylık paketin süresi teslimden önce sabittir. Teslimden sonra 6 aya kadar tam aylarla uzatılabilir.");
+                        throw new InvalidOperationException("Paket süresi teslimden önce sabittir. Teslimden sonra 6 aya kadar tam aylarla uzatılabilir.");
                 }
                 else if (bitisTarihi <= baslangicTarihi || (bitisTarihi - baslangicTarihi).Days > 60)
                     throw new InvalidOperationException("1–60 günlük bir kiralama aralığı seçin.");

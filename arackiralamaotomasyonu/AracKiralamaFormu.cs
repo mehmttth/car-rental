@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -14,14 +13,12 @@ namespace arackiralamaotomasyonu
         private List<Rental> rezervasyonlar;
         private DateTime gunlukIade;
         private bool tarihAyarlaniyor;
-        private bool kurumsalAlanAcik = true;
-        private short PaketAy => kiralamaTuru.SelectedIndex == 1 ? (short)Math.Max(0, kurumsalTarife.SelectedIndex) : (short)0;
+        private short PaketAy => (short)Math.Max(0, tarifeCombo.SelectedIndex);
         private readonly WorkspacePages sayfalar;
 
         public AracKiralamaFormu()
         {
             InitializeComponent();
-            UpdateCorporateLayout(false);
         }
 
         internal AracKiralamaFormu(RentalStore depo, Member uye, Vehicle aracKaydi, DateTime alisGunu, DateTime iadeTarihi, WorkspacePages sayfalar) : this()
@@ -37,7 +34,11 @@ namespace arackiralamaotomasyonu
             aracBilgi.Text = FormTools.VehicleSpec(aracKaydi);
             plakaEtiket.Text = "Plaka  " + aracKaydi.Plate;
             subeEtiket.Text = aracKaydi.Branch;
+            ucretEtiket.Text = FormTools.Money(aracKaydi.DailyRate) + " / gün";
             tarihAyarlaniyor = true;
+            tarifeCombo.Items.Add("Günlük kiralama");
+            for (int ay = 1; ay <= Rental.MaxPackageMonths; ay++) tarifeCombo.Items.Add(ay + " aylık paket");
+            tarifeCombo.SelectedIndex = 0;
             var baslangicTarihi = alisGunu < DateTime.Today ? DateTime.Today : alisGunu;
             alisTarih.MinDate = DateTime.Today;
             alisTarih.MaxDate = DateTime.Today.AddYears(2);
@@ -45,10 +46,6 @@ namespace arackiralamaotomasyonu
             iadeTarih.MinDate = baslangicTarihi.AddDays(1);
             iadeTarih.Value = iadeTarihi <= baslangicTarihi ? baslangicTarihi.AddDays(1) : iadeTarihi;
             gunlukIade = iadeTarih.Value.Date;
-            kurumsalTarife.Items.Add("Günlük kiralama");
-            for (int ay = 1; ay <= Rental.MaxPackageMonths; ay++) kurumsalTarife.Items.Add(ay + " aylık paket");
-            kurumsalTarife.SelectedIndex = 0;
-            kiralamaTuru.SelectedIndex = 0;
             tarihAyarlaniyor = false;
             talepButton.Enabled = false;
             RefreshAvailability();
@@ -59,29 +56,33 @@ namespace arackiralamaotomasyonu
             FormTools.Run(this, () =>
             {
                 var veri = depo.View(uye.Id);
-                var guncelArac = veri.Vehicles.FirstOrDefault(arac => arac.Id == aracKaydi.Id);
-                if (guncelArac != null) aracKaydi = guncelArac;
-                rezervasyonlar = guncelArac == null ? null : veri.Rentals;
-                UpdateMonthlyPreview();
+                var guncel = veri.Vehicles.FirstOrDefault(v => v.Id == aracKaydi.Id);
+                rezervasyonlar = guncel == null ? null : veri.Rentals;
+                if (guncel != null)
+                {
+                    aracKaydi = guncel;
+                    subeEtiket.Text = guncel.Branch;
+                }
+                RenderMonthlyRates();
                 Quote();
             });
         }
 
-        private void UpdateMonthlyPreview()
+        private void RenderMonthlyRates()
         {
-            decimal kisaTarife = aracKaydi.MonthlyRateFor(1);
-            decimal ortaTarife = aracKaydi.MonthlyRateFor(3);
-            decimal uzunTarife = aracKaydi.MonthlyRateFor(5);
-            paketKisaFiyat.Text = FormTools.Money(kisaTarife) + " / ay";
-            paketOrtaFiyat.Text = FormTools.Money(ortaTarife) + " / ay";
-            paketUzunFiyat.Text = FormTools.Money(uzunTarife) + " / ay";
+            var kisa = aracKaydi.MonthlyRateFor(1);
+            var orta = aracKaydi.MonthlyRateFor(3);
+            var uzun = aracKaydi.MonthlyRateFor(5);
+            kisaFiyat.Text = FormTools.Money(kisa) + " / ay";
+            ortaFiyat.Text = FormTools.Money(orta) + " / ay";
+            uzunFiyat.Text = FormTools.Money(uzun) + " / ay";
 
-            bool uzunEnUygun = uzunTarife <= ortaTarife;
-            decimal avantaj = kisaTarife - Math.Min(ortaTarife, uzunTarife);
-            paketOrtaFiyat.ForeColor = avantaj > 0 && !uzunEnUygun ? Tema.KoyuMavi : Tema.Murekkep;
-            paketUzunFiyat.ForeColor = avantaj > 0 && uzunEnUygun ? Tema.KoyuMavi : Tema.Murekkep;
+            bool uzunDahaUygun = uzun <= orta;
+            decimal avantaj = kisa - Math.Min(orta, uzun);
+            ortaFiyat.ForeColor = avantaj > 0 && !uzunDahaUygun ? Tema.KoyuMavi : Tema.Murekkep;
+            uzunFiyat.ForeColor = avantaj > 0 && uzunDahaUygun ? Tema.KoyuMavi : Tema.Murekkep;
             paketAvantaji.Text = avantaj > 0
-                ? (uzunEnUygun ? "5–6" : "3–4") + " ayda aylık " + FormTools.Money(avantaj) + " daha az · 1–2 ay tarifesine göre"
+                ? (uzunDahaUygun ? "5–6" : "3–4") + " ayda aylık " + FormTools.Money(avantaj) + " daha az · 1–2 ay tarifesine göre"
                 : "";
         }
 
@@ -97,23 +98,20 @@ namespace arackiralamaotomasyonu
             talepButton.Enabled = bos && gecerliSure;
             if (ay > 0)
             {
-                var aylikUcret = aracKaydi.MonthlyRateFor(ay);
-                ucretEtiket.Text = FormTools.Money(aylikUcret) + " / ay";
-                toplamEtiket.Text = ay + " ay  ·  Toplam " + FormTools.Money(ay * aylikUcret);
-                decimal toplamAvantaj = (aracKaydi.MonthlyRateFor(1) - aylikUcret) * ay;
-                kampanyaEtiket.Text = toplamAvantaj > 0
-                    ? "1–2 ay tarifesine göre toplam avantaj " + FormTools.Money(toplamAvantaj)
-                    : "";
+                decimal aylik = aracKaydi.MonthlyRateFor(ay);
+                ucretEtiket.Text = FormTools.Money(aylik) + " / ay";
+                toplamEtiket.Text = ay + " ay  ·  Toplam " + FormTools.Money(ay * aylik);
+                decimal avantaj = (aracKaydi.MonthlyRateFor(1) - aylik) * ay;
+                kampanyaEtiket.Text = avantaj > 0 ? "1–2 ay tarifesine göre toplam avantaj " + FormTools.Money(avantaj) : "";
             }
             else
             {
-                var tabanUcret = aracKaydi.DailyRate;
-                var indirim = Rental.DiscountFor(ilkDeger, varis, tabanUcret, RentalStore.WeekendCampaignPercent);
-                ucretEtiket.Text = FormTools.Money(tabanUcret) + " / gün";
-                toplamEtiket.Text = gunler + " gün  ·  Toplam " + FormTools.Money(gunler * tabanUcret - indirim);
+                var indirim = Rental.DiscountFor(ilkDeger, varis, aracKaydi.DailyRate, RentalStore.WeekendCampaignPercent);
+                ucretEtiket.Text = FormTools.Money(aracKaydi.DailyRate) + " / gün";
+                toplamEtiket.Text = gunler + " gün  ·  Toplam " + FormTools.Money(gunler * aracKaydi.DailyRate - indirim);
                 kampanyaEtiket.Text = indirim > 0
-                    ? "Hafta sonu %" + RentalStore.WeekendCampaignPercent + " indirimi uygulandı: " + FormTools.Money(indirim)
-                    : "Hafta sonu kampanyası: Cumartesi ve pazar günleri %" + RentalStore.WeekendCampaignPercent + " indirim.";
+                    ? "Hafta sonu indirimi · " + FormTools.Money(indirim)
+                    : "Cumartesi ve pazar günleri %" + RentalStore.WeekendCampaignPercent + " indirim";
             }
             durumEtiket.Text = aracKaydi.Status != FleetStatus.Available ? FormTools.FleetLabel(aracKaydi.Status)
                 : !gecerliSure ? "Günlük kiralama 1–60 gün, aylık paket 1–6 ay olabilir."
@@ -125,11 +123,9 @@ namespace arackiralamaotomasyonu
             Rental olusturulan = null;
             FormTools.Run(this, () =>
             {
-                bool kurumsal = kiralamaTuru.SelectedIndex == 1;
                 short ay = PaketAy;
                 decimal fiyat = ay > 0 ? aracKaydi.MonthlyRateFor(ay) : aracKaydi.DailyRate;
-                olusturulan = depo.Reserve(uye.Id, aracKaydi.Id, alisTarih.Value, iadeTarih.Value, fiyat,
-                    kurumsal ? sirketUnvani.Text : null, kurumsal ? vergiNumarasi.Text : null, ay);
+                olusturulan = depo.Reserve(uye.Id, aracKaydi.Id, alisTarih.Value, iadeTarih.Value, fiyat, ay);
             });
             if (olusturulan == null)
             {
@@ -141,33 +137,10 @@ namespace arackiralamaotomasyonu
             sayfalar.GoTo(WorkspacePage.MyRentals);
         }
 
-        private void kiralamaTuru_SelectedIndexChanged(object gonderen, EventArgs e)
-        {
-            UpdateCorporateLayout(kiralamaTuru.SelectedIndex == 1);
-            UpdateDatesAndQuote();
-        }
+        private void alisTarih_ValueChanged(object gonderen, EventArgs e) => UpdateRentalDates();
+        private void tarifeCombo_SelectedIndexChanged(object gonderen, EventArgs e) => UpdateRentalDates();
 
-        private void UpdateCorporateLayout(bool kurumsal)
-        {
-            if (kurumsalAlanAcik == kurumsal) return;
-            SuspendLayout();
-            try
-            {
-                AutoScrollPosition = Point.Empty;
-                int kaydirma = (sirketPanel.Bottom - paketOnizleme.Top) * (kurumsal ? 1 : -1);
-                paketOnizleme.Visible = sirketPanel.Visible = kurumsal;
-                foreach (var denetim in new Control[] { toplamEtiket, kampanyaEtiket, durumEtiket, geriButton, talepButton })
-                    denetim.Top += kaydirma;
-                AutoScrollMinSize = new Size(AutoScrollMinSize.Width, AutoScrollMinSize.Height + kaydirma);
-                kurumsalAlanAcik = kurumsal;
-            }
-            finally { ResumeLayout(true); }
-        }
-
-        private void kurumsalTarife_SelectedIndexChanged(object gonderen, EventArgs e) => UpdateDatesAndQuote();
-        private void alisTarih_ValueChanged(object gonderen, EventArgs e) => UpdateDatesAndQuote();
-
-        private void UpdateDatesAndQuote()
+        private void UpdateRentalDates()
         {
             if (aracKaydi == null || tarihAyarlaniyor) return;
             tarihAyarlaniyor = true;

@@ -30,7 +30,7 @@ namespace arackiralamaotomasyonu
             GrafikleriHazirla();
             sayfalar.AttachMenu(this, menuPanel, anasayfaButton, (WorkspacePage.Fleet, filoButton),
                 (WorkspacePage.RentalManagement, kiralamaButton), (WorkspacePage.Members, uyeButton),
-                (WorkspacePage.Reports, raporButton));
+                (WorkspacePage.Reports, raporButton), (WorkspacePage.Offices, ofislerButton));
         }
 
         internal void RefreshPage()
@@ -149,6 +149,7 @@ namespace arackiralamaotomasyonu
         private void filoButton_Click(object gonderen, EventArgs e) => sayfalar.GoTo(WorkspacePage.Fleet);
         private void kiralamaButton_Click(object gonderen, EventArgs e) => sayfalar.GoTo(WorkspacePage.RentalManagement);
         private void uyeButton_Click(object gonderen, EventArgs e) => sayfalar.GoTo(WorkspacePage.Members);
+        private void ofislerButton_Click(object gonderen, EventArgs e) => sayfalar.GoTo(WorkspacePage.Offices);
         private void raporButton_Click(object gonderen, EventArgs e) => sayfalar.GoTo(WorkspacePage.Reports);
         private void gecikenButton_Click(object gonderen, EventArgs e) =>
             sayfalar.GoTo(WorkspacePage.RentalManagement, f => ((KiralamaYonetimiFormu)f).ShowOverdue());

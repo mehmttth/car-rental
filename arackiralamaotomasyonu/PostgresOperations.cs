@@ -100,24 +100,43 @@ namespace arackiralamaotomasyonu
             internal void SavePhoto(Guid kimlik, byte[] baytlar)
                 => Change("UPDATE driveflow.araclar SET fotograf=@photo WHERE id=@id", Id(kimlik), Param("photo", NpgsqlDbType.Bytea, baytlar));
 
+            internal void SaveOffice(Office ofis, string eskiAd)
+            {
+                var ad = Text("name", ofis.Name);
+                var adres = Text("address", ofis.Address);
+                var telefon = Text("phone", ofis.Phone);
+                var saatler = Text("hours", ofis.Hours);
+                if (eskiAd == null)
+                {
+                    Change(@"INSERT INTO driveflow.ofisler(ad, adres, telefon, saatler)
+                        VALUES (@name, @address, @phone, @hours)", ad, adres, telefon, saatler);
+                    return;
+                }
+
+                Change(@"UPDATE driveflow.ofisler SET ad=@name, adres=@address, telefon=@phone, saatler=@hours WHERE id=@id",
+                    ad, adres, telefon, saatler, Param("id", NpgsqlDbType.Bigint, ofis.Id));
+                if (eskiAd == ofis.Name) return;
+                using (var komut = new NpgsqlCommand(@"UPDATE driveflow.kiralamalar SET sube=@name
+                    WHERE sube=@previous AND durum IN (0, 1, 2)", baglanti, islemBlogu))
+                {
+                    komut.Parameters.Add(Text("name", ofis.Name));
+                    komut.Parameters.Add(Text("previous", eskiAd));
+                    komut.ExecuteNonQuery();
+                }
+            }
+
+            internal void DeactivateOffice(long ofisKimligi)
+                => Change("UPDATE driveflow.ofisler SET aktif=false WHERE id=@id",
+                    Param("id", NpgsqlDbType.Bigint, ofisKimligi));
+
+            internal void SaveWeekendDiscount(Rental kiralama)
+                => Change("UPDATE driveflow.kiralamalar SET hafta_sonu_indirim_yuzdesi=@discount WHERE id=@id",
+                    Id(kiralama.Id), Status("discount", kiralama.WeekendDiscountPercent));
+
             internal void SaveMonthlyRates(Vehicle arac)
                 => Change(@"UPDATE driveflow.araclar SET aylik_1_2=@short, aylik_3_4=@medium, aylik_5_6=@long WHERE id=@id",
                     Id(arac.Id), Param("short", NpgsqlDbType.Numeric, arac.MonthlyRate1To2),
                     Param("medium", NpgsqlDbType.Numeric, arac.MonthlyRate3To4), Param("long", NpgsqlDbType.Numeric, arac.MonthlyRate5To6));
-
-            internal (string Name, string TaxNumber) ReadCompany(Guid kimlik)
-            {
-                using (var komut = new NpgsqlCommand(@"SELECT sirket_unvani, vergi_numarasi
-                    FROM driveflow.kiralamalar WHERE id=@id", baglanti, islemBlogu))
-                {
-                    komut.Parameters.Add(Id(kimlik));
-                    using (var satir = komut.ExecuteReader())
-                    {
-                        if (!satir.Read()) throw new InvalidOperationException("Kiralama kaydı bulunamadı.");
-                        return (satir.GetString(0), satir.GetString(1));
-                    }
-                }
-            }
 
             internal void SaveDates(Rental kiralama)
                 => Change("UPDATE driveflow.kiralamalar SET alis_tarihi=@start,iade_tarihi=@end,paket_ay=@months WHERE id=@id",

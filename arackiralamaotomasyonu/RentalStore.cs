@@ -81,14 +81,15 @@ namespace arackiralamaotomasyonu
         [XmlIgnore] internal decimal Deposit { get; set; }
         [XmlIgnore] internal PaymentStatus DepositState { get; set; }
         [XmlIgnore] internal short WeekendDiscountPercent { get; set; }
-        [XmlIgnore] internal bool IsCorporate { get; set; }
+        [XmlIgnore] internal decimal? HistoricalTotal { get; set; }
+        [XmlIgnore] internal decimal? HistoricalLateDailyRate { get; set; }
         internal const short MaxPackageMonths = 6;
         [XmlIgnore] internal short PackageMonths { get; set; }
         [XmlIgnore] internal decimal PackageMonthlyRate { get; set; }
         [XmlIgnore] public int Days => (End - Start).Days;
-        [XmlIgnore] public decimal Total => PackageMonths > 0 ? PackageMonths * PackageMonthlyRate : PriceFor(Start, End);
-        [XmlIgnore] internal decimal LateDailyRate => PackageMonths > 0
-            ? Math.Round(PackageMonthlyRate / 30m, 2, MidpointRounding.AwayFromZero) : DailyRate;
+        [XmlIgnore] public decimal Total => HistoricalTotal ?? PriceFor(Start, End);
+        [XmlIgnore] internal decimal LateDailyRate => HistoricalLateDailyRate ?? (PackageMonths > 0
+            ? Math.Round(PackageMonthlyRate / 30m, 2, MidpointRounding.AwayFromZero) : DailyRate);
 
         internal decimal PriceFor(DateTime start, DateTime end)
             => PackageMonths > 0 ? PackageTerm(start, end) * PackageMonthlyRate
@@ -116,10 +117,22 @@ namespace arackiralamaotomasyonu
         [XmlIgnore] public string Code => "RR-" + Id.ToString("N").Substring(0, 8).ToUpperInvariant();
     }
 
+    internal sealed class Office
+    {
+        internal long Id { get; set; }
+        internal string Name { get; set; }
+        internal string Address { get; set; }
+        internal string Phone { get; set; }
+        internal string Hours { get; set; }
+        internal bool Active { get; set; }
+        public override string ToString() => Name;
+    }
+
     public class RentalData
     {
         public List<Member> Members { get; set; } = new List<Member>();
         public List<Vehicle> Vehicles { get; set; } = new List<Vehicle>();
+        [XmlIgnore] internal List<Office> Offices { get; set; } = new List<Office>();
         public List<Rental> Rentals { get; set; } = new List<Rental>();
     }
 
@@ -209,6 +222,7 @@ namespace arackiralamaotomasyonu
                 return new RentalData
                 {
                     Members = new List<Member> { uye },
+                    Offices = veri.Offices.Where(ofis => ofis.Active).ToList(),
                     Vehicles = veri.Vehicles.Where(v => v.Status != FleetStatus.Archived).ToList(),
                     Rentals = veri.Rentals.Where(r => r.MemberId == islemYapan || BlocksDates(r.Status)).ToList()
                 };
@@ -229,18 +243,8 @@ namespace arackiralamaotomasyonu
         internal const short WeekendCampaignPercent = 10;
 
         internal Rental Reserve(Guid islemYapan, Guid aracKimligi, DateTime baslangicTarihi, DateTime bitisTarihi,
-            decimal teklifUcreti, string sirketUnvani = null, string vergiNumarasi = null, short paketAy = 0)
+            decimal teklifUcreti, short paketAy = 0)
         {
-            bool kurumsal = sirketUnvani != null || vergiNumarasi != null;
-            if (kurumsal)
-            {
-                sirketUnvani = (sirketUnvani ?? "").Trim();
-                vergiNumarasi = (vergiNumarasi ?? "").Trim();
-                if (sirketUnvani.Length == 0 || sirketUnvani.Length > 160)
-                    throw new InvalidOperationException("Şirket unvanını girin (en fazla 160 karakter).");
-                if (vergiNumarasi.Length != 10 || vergiNumarasi.Any(rakam => rakam < '0' || rakam > '9'))
-                    throw new InvalidOperationException("Vergi kimlik numarası 10 rakamdan oluşmalı.");
-            }
             baslangicTarihi = baslangicTarihi.Date;
             bitisTarihi = bitisTarihi.Date;
             if (paketAy == 0)
@@ -248,28 +252,27 @@ namespace arackiralamaotomasyonu
                 if (baslangicTarihi < DateTime.Today || bitisTarihi <= baslangicTarihi || (bitisTarihi - baslangicTarihi).Days > 60)
                     throw new InvalidOperationException("Bugünden başlayan veya ileri tarihli, 1–60 günlük bir aralık seçin.");
             }
-            else if (!kurumsal || baslangicTarihi < DateTime.Today || Rental.PackageTerm(baslangicTarihi, bitisTarihi) != paketAy)
-                throw new InvalidOperationException("Aylık paket için kurumsal kiralama ve 1–6 aylık bir süre seçin.");
+            else if (baslangicTarihi < DateTime.Today || Rental.PackageTerm(baslangicTarihi, bitisTarihi) != paketAy)
+                throw new InvalidOperationException("Aylık paket için bugünden başlayan veya ileri tarihli, 1–6 aylık bir süre seçin.");
             return veritabani.Write((veri, yazici) =>
             {
                 if (RequireMember(veri, islemYapan).IsAdmin) throw new InvalidOperationException("Kiralama için üye hesabı kullanın.");
                 var aracKaydi = veri.Vehicles.FirstOrDefault(v => v.Id == aracKimligi);
                 if (aracKaydi == null || !IsFree(aracKaydi, veri.Rentals, baslangicTarihi, bitisTarihi))
                     throw new InvalidOperationException("Araç seçilen tarihlerde müsait değil.");
-                var guncelUcret = paketAy > 0 ? aracKaydi.MonthlyRateFor(paketAy) : aracKaydi.DailyRate;
-                if (guncelUcret != teklifUcreti)
+                decimal tarife = paketAy > 0 ? aracKaydi.MonthlyRateFor(paketAy) : aracKaydi.DailyRate;
+                if (tarife != teklifUcreti)
                     throw new InvalidOperationException("Ücret değişti. Güncellenen fiyatı kontrol edip yeniden deneyin.");
                 var kiralama = new Rental
                 {
                     Id = Guid.NewGuid(), MemberId = islemYapan, VehicleId = aracKaydi.Id, VehicleName = aracKaydi.Name,
                     Plate = aracKaydi.Plate, Branch = aracKaydi.Branch, Start = baslangicTarihi, End = bitisTarihi, DailyRate = aracKaydi.DailyRate,
-                    Status = RentalStatus.Pending, IsCorporate = kurumsal,
-                    WeekendDiscountPercent = paketAy > 0 ? (short)0 : WeekendCampaignPercent,
-                    PackageMonths = paketAy, PackageMonthlyRate = paketAy > 0 ? guncelUcret : 0m
+                    Status = RentalStatus.Pending, WeekendDiscountPercent = paketAy == 0 ? WeekendCampaignPercent : (short)0,
+                    PackageMonths = paketAy, PackageMonthlyRate = paketAy > 0 ? tarife : 0m
                 };
-                yazici.InsertRental(kiralama, sirketUnvani, vergiNumarasi, rezervasyon: true);
-                yazici.RentalEvent(kiralama.Id, islemYapan, "Talep oluşturuldu",
-                    paketAy > 0 ? paketAy + " aylık kurumsal paket" : kurumsal ? "Kurumsal kiralama" : "");
+                yazici.InsertRental(kiralama);
+                if (paketAy == 0) yazici.SaveWeekendDiscount(kiralama);
+                yazici.RentalEvent(kiralama.Id, islemYapan, "Talep oluşturuldu", paketAy > 0 ? paketAy + " aylık paket" : "");
                 return kiralama;
             });
         }
@@ -319,6 +322,53 @@ namespace arackiralamaotomasyonu
             });
         }
 
+        internal List<Office> Offices(Guid islemYapan) => veritabani.Read((veri) =>
+        {
+            RequireMember(veri, islemYapan);
+            return veri.Offices.Where(ofis => ofis.Active).ToList();
+        });
+
+        internal void SaveOffice(Guid islemYapan, Office ofis)
+        {
+            ofis.Name = (ofis.Name ?? "").Trim();
+            ofis.Address = (ofis.Address ?? "").Trim();
+            ofis.Phone = (ofis.Phone ?? "").Trim();
+            ofis.Hours = (ofis.Hours ?? "").Trim();
+            if (ofis.Name.Length < 2 || ofis.Name.Length > 100 || ofis.Name.Contains("\n") || ofis.Name.Contains("\r"))
+                throw new InvalidOperationException("2–100 karakterlik bir ofis adı yazın.");
+            if (ofis.Address.Length > 240 || ofis.Phone.Length > 40 || ofis.Hours.Length > 100)
+                throw new InvalidOperationException("Adres, telefon veya çalışma saatleri alanı çok uzun.");
+
+            veritabani.Write((veri, yazici) =>
+            {
+                RequireMember(veri, islemYapan, yonetici: true);
+                if (veri.Offices.Any(o => o.Id != ofis.Id &&
+                    string.Compare(o.Name, ofis.Name, true, FormTools.Turkish) == 0))
+                    throw new InvalidOperationException("Bu ada sahip bir ofis zaten var.");
+                var eskiOfis = veri.Offices.SingleOrDefault(o => o.Id == ofis.Id);
+                if (ofis.Id != 0 && (eskiOfis == null || !eskiOfis.Active))
+                    throw new InvalidOperationException("Aktif ofis bulunamadı.");
+                yazici.SaveOffice(ofis, eskiOfis?.Name);
+                return true;
+            });
+        }
+
+        internal void RemoveOffice(Guid islemYapan, long ofisKimligi)
+        {
+            veritabani.Write((veri, yazici) =>
+            {
+                RequireMember(veri, islemYapan, yonetici: true);
+                var ofis = veri.Offices.SingleOrDefault(o => o.Id == ofisKimligi && o.Active);
+                if (ofis == null) return false;
+                if (veri.Vehicles.Any(arac => arac.Branch == ofis.Name && arac.Status != FleetStatus.Archived))
+                    throw new InvalidOperationException("Bu ofisin filodaki araçlarını önce başka bir ofise taşıyın.");
+                if (veri.Rentals.Any(kiralama => kiralama.Branch == ofis.Name && BlocksDates(kiralama.Status)))
+                    throw new InvalidOperationException("Ofisi kaldırmadan önce açık kiralamalarını kapatın.");
+                yazici.DeactivateOffice(ofis.Id);
+                return true;
+            });
+        }
+
         internal const decimal MaxMonthlyRate = 2000000m;
 
         public void SaveVehicle(Guid islemYapan, Vehicle aracKaydi, string bakimNotu = "", byte[] gorsel = null, bool gorseliDegistir = false)
@@ -336,6 +386,8 @@ namespace arackiralamaotomasyonu
             veritabani.Write((veri, yazici) =>
             {
                 RequireMember(veri, islemYapan, yonetici: true);
+                if (!veri.Offices.Any(o => o.Active && o.Name == aracKaydi.Branch))
+                    throw new InvalidOperationException("Geçerli bir ofis seçin. Ofis adı değiştiyse araç düzenleme ekranını yeniden açın.");
                 string plaka = aracKaydi.Plate.Replace(" ", "");
                 if (veri.Vehicles.Any(v => v.Id != aracKaydi.Id && v.Plate.Replace(" ", "") == plaka))
                     throw new InvalidOperationException("Bu plakaya sahip bir araç zaten kayıtlı.");

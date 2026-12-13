@@ -23,6 +23,7 @@ namespace arackiralamaotomasyonu
         private DateTime iadeTarihi;
         private int sayfa;
         private bool ofisSeciliyor;
+        private long? istenenOfis;
 
         public AracKataloguFormu()
         {
@@ -48,7 +49,6 @@ namespace arackiralamaotomasyonu
             alisTarih.Value = DateTime.Today;
             iadeTarih.MinDate = DateTime.Today.AddDays(1);
             iadeTarih.Value = iadeTarih.MinDate;
-            subeCombo.Items.AddRange(RentalStore.Branches);
             sinifCombo.SelectedIndex = subeCombo.SelectedIndex = siralaCombo.SelectedIndex = 0;
             aciklama.Text = "Hafta sonu kampanyası · Cumartesi ve pazar günlerinde %" + RentalStore.WeekendCampaignPercent + " indirim.";
             aciklama.ForeColor = Tema.KoyuMavi;
@@ -64,14 +64,14 @@ namespace arackiralamaotomasyonu
             iadeTarih.ValueChanged += filtreDegisti;
         }
 
-        internal void SelectOffice(string sube)
+        internal void SelectOffice(long ofisKimligi)
         {
             ofisSeciliyor = true;
             try
             {
                 aramaText.Clear();
                 sinifCombo.SelectedIndex = 0;
-                subeCombo.SelectedItem = sube;
+                istenenOfis = ofisKimligi;
                 sayfa = 0;
                 AutoScrollPosition = Point.Empty;
             }
@@ -83,11 +83,33 @@ namespace arackiralamaotomasyonu
             ApplyFilters(sayfayiSifirla: false);
         }
 
+        private void RefreshOfficeFilter(List<Office> ofisler)
+        {
+            var secili = istenenOfis ?? (subeCombo.SelectedItem as Office)?.Id;
+            ofisSeciliyor = true;
+            subeCombo.BeginUpdate();
+            try
+            {
+                subeCombo.Items.Clear();
+                subeCombo.Items.Add("Tüm şubeler");
+                subeCombo.Items.AddRange(ofisler.ToArray());
+                subeCombo.SelectedIndex = ofisler.FindIndex(o => o.Id == secili) + 1;
+                istenenOfis = null;
+            }
+            finally
+            {
+                subeCombo.EndUpdate();
+                ofisSeciliyor = false;
+            }
+        }
+
         private void ApplyFilters(bool sayfayiSifirla = true)
         {
             FormTools.Run(this, () =>
             {
                 var veri = depo.View(uye.Id);
+                RefreshOfficeFilter(veri.Offices);
+                var seciliOfis = subeCombo.SelectedItem as Office;
                 string aramaMetni = aramaText.Text.Trim();
                 alisGunu = alisTarih.Value.Date;
                 iadeTarihi = iadeTarih.Value.Date;
@@ -96,7 +118,7 @@ namespace arackiralamaotomasyonu
                     (aramaMetni.Length == 0 || FormTools.Turkish.CompareInfo.IndexOf(v.Name, aramaMetni, CompareOptions.IgnoreCase) >= 0 ||
                      v.Plate.IndexOf(aramaMetni, StringComparison.OrdinalIgnoreCase) >= 0) &&
                     (sinifCombo.SelectedIndex == 0 || v.Category == sinifCombo.Text) &&
-                    (subeCombo.SelectedIndex == 0 || v.Branch == subeCombo.Text) &&
+                    (seciliOfis == null || v.Branch == seciliOfis.Name) &&
                     (!musaitCheck.Checked || RentalStore.IsFree(v, rezervasyonlar, alisGunu, iadeTarihi))).ToList();
                 sonuclar = Sirala(sonuclar);
                 sayfa = sayfayiSifirla ? 0 : Math.Min(sayfa, Math.Max(0, (sonuclar.Count - 1) / kartlar.Length));

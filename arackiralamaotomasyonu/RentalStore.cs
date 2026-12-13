@@ -41,6 +41,22 @@ namespace arackiralamaotomasyonu
         public string Branch { get; set; }
         public int Seats { get; set; }
         public decimal DailyRate { get; set; }
+        [XmlIgnore] internal decimal? MonthlyRate1To2 { get; set; }
+        [XmlIgnore] internal decimal? MonthlyRate3To4 { get; set; }
+        [XmlIgnore] internal decimal? MonthlyRate5To6 { get; set; }
+
+        internal decimal MonthlyRateFor(int months)
+        {
+            var customRate = months <= 2 ? MonthlyRate1To2 : months <= 4 ? MonthlyRate3To4 : MonthlyRate5To6;
+            return customRate ?? SuggestedMonthlyRate(DailyRate, months);
+        }
+
+        internal static decimal SuggestedMonthlyRate(decimal dailyRate, int months)
+        {
+            decimal multiplier = months <= 2 ? 0.60m : months <= 4 ? 0.45m : 0.35m;
+            return Math.Round(dailyRate * 30 * multiplier, 2, MidpointRounding.AwayFromZero);
+        }
+
         public int Photo { get; set; }
         public FleetStatus Status { get; set; }
     }
@@ -64,8 +80,39 @@ namespace arackiralamaotomasyonu
         [XmlIgnore] internal decimal Collected { get; set; }
         [XmlIgnore] internal decimal Deposit { get; set; }
         [XmlIgnore] internal PaymentStatus DepositState { get; set; }
+        [XmlIgnore] internal short WeekendDiscountPercent { get; set; }
+        [XmlIgnore] internal bool IsCorporate { get; set; }
+        internal const short MaxPackageMonths = 6;
+        [XmlIgnore] internal short PackageMonths { get; set; }
+        [XmlIgnore] internal decimal PackageMonthlyRate { get; set; }
         [XmlIgnore] public int Days => (End - Start).Days;
-        [XmlIgnore] public decimal Total => Days * DailyRate;
+        [XmlIgnore] public decimal Total => PackageMonths > 0 ? PackageMonths * PackageMonthlyRate : PriceFor(Start, End);
+        [XmlIgnore] internal decimal LateDailyRate => PackageMonths > 0
+            ? Math.Round(PackageMonthlyRate / 30m, 2, MidpointRounding.AwayFromZero) : DailyRate;
+
+        internal decimal PriceFor(DateTime start, DateTime end)
+            => PackageMonths > 0 ? PackageTerm(start, end) * PackageMonthlyRate
+                : Math.Max(0, (end.Date - start.Date).Days) * DailyRate - DiscountFor(start, end, DailyRate, WeekendDiscountPercent);
+
+        internal static short PackageTerm(DateTime start, DateTime end)
+        {
+            int months = (end.Year - start.Year) * 12 + end.Month - start.Month;
+            return months >= 1 && months <= MaxPackageMonths && start.Date.AddMonths(months) == end.Date ? (short)months : (short)0;
+        }
+
+        internal static decimal DiscountFor(DateTime start, DateTime end, decimal dailyRate, short discountPercent)
+        {
+            int days = (end.Date - start.Date).Days;
+            if (days <= 0 || discountPercent == 0) return 0;
+            int weekendDays = days / 7 * 2;
+            for (int day = 0; day < days % 7; day++)
+            {
+                var weekday = start.Date.AddDays(day).DayOfWeek;
+                if (weekday == DayOfWeek.Saturday || weekday == DayOfWeek.Sunday) weekendDays++;
+            }
+            return Math.Round(weekendDays * dailyRate * discountPercent / 100m, 2, MidpointRounding.AwayFromZero);
+        }
+
         [XmlIgnore] public string Code => "RR-" + Id.ToString("N").Substring(0, 8).ToUpperInvariant();
     }
 
@@ -179,28 +226,50 @@ namespace arackiralamaotomasyonu
                 && r.Start < bitisTarihi && (r.End > baslangicTarihi || (r.Status == RentalStatus.Active && r.End <= DateTime.Today)));
         }
 
-        public Rental Reserve(Guid islemYapan, Guid aracKimligi, DateTime baslangicTarihi, DateTime bitisTarihi, decimal teklifUcreti)
+        internal const short WeekendCampaignPercent = 10;
+
+        internal Rental Reserve(Guid islemYapan, Guid aracKimligi, DateTime baslangicTarihi, DateTime bitisTarihi,
+            decimal teklifUcreti, string sirketUnvani = null, string vergiNumarasi = null, short paketAy = 0)
         {
+            bool kurumsal = sirketUnvani != null || vergiNumarasi != null;
+            if (kurumsal)
+            {
+                sirketUnvani = (sirketUnvani ?? "").Trim();
+                vergiNumarasi = (vergiNumarasi ?? "").Trim();
+                if (sirketUnvani.Length == 0 || sirketUnvani.Length > 160)
+                    throw new InvalidOperationException("Şirket unvanını girin (en fazla 160 karakter).");
+                if (vergiNumarasi.Length != 10 || vergiNumarasi.Any(rakam => rakam < '0' || rakam > '9'))
+                    throw new InvalidOperationException("Vergi kimlik numarası 10 rakamdan oluşmalı.");
+            }
             baslangicTarihi = baslangicTarihi.Date;
             bitisTarihi = bitisTarihi.Date;
-            if (baslangicTarihi < DateTime.Today || bitisTarihi <= baslangicTarihi || (bitisTarihi - baslangicTarihi).Days > 60)
-                throw new InvalidOperationException("Bugünden başlayan veya ileri tarihli, 1–60 günlük bir aralık seçin.");
+            if (paketAy == 0)
+            {
+                if (baslangicTarihi < DateTime.Today || bitisTarihi <= baslangicTarihi || (bitisTarihi - baslangicTarihi).Days > 60)
+                    throw new InvalidOperationException("Bugünden başlayan veya ileri tarihli, 1–60 günlük bir aralık seçin.");
+            }
+            else if (!kurumsal || baslangicTarihi < DateTime.Today || Rental.PackageTerm(baslangicTarihi, bitisTarihi) != paketAy)
+                throw new InvalidOperationException("Aylık paket için kurumsal kiralama ve 1–6 aylık bir süre seçin.");
             return veritabani.Write((veri, yazici) =>
             {
                 if (RequireMember(veri, islemYapan).IsAdmin) throw new InvalidOperationException("Kiralama için üye hesabı kullanın.");
                 var aracKaydi = veri.Vehicles.FirstOrDefault(v => v.Id == aracKimligi);
                 if (aracKaydi == null || !IsFree(aracKaydi, veri.Rentals, baslangicTarihi, bitisTarihi))
                     throw new InvalidOperationException("Araç seçilen tarihlerde müsait değil.");
-                if (aracKaydi.DailyRate != teklifUcreti)
-                    throw new InvalidOperationException("Günlük ücret değişti. Güncel fiyatı görmek için kataloğu yeniden açın.");
+                var guncelUcret = paketAy > 0 ? aracKaydi.MonthlyRateFor(paketAy) : aracKaydi.DailyRate;
+                if (guncelUcret != teklifUcreti)
+                    throw new InvalidOperationException("Ücret değişti. Güncellenen fiyatı kontrol edip yeniden deneyin.");
                 var kiralama = new Rental
                 {
                     Id = Guid.NewGuid(), MemberId = islemYapan, VehicleId = aracKaydi.Id, VehicleName = aracKaydi.Name,
                     Plate = aracKaydi.Plate, Branch = aracKaydi.Branch, Start = baslangicTarihi, End = bitisTarihi, DailyRate = aracKaydi.DailyRate,
-                    Status = RentalStatus.Pending
+                    Status = RentalStatus.Pending, IsCorporate = kurumsal,
+                    WeekendDiscountPercent = paketAy > 0 ? (short)0 : WeekendCampaignPercent,
+                    PackageMonths = paketAy, PackageMonthlyRate = paketAy > 0 ? guncelUcret : 0m
                 };
-                yazici.InsertRental(kiralama);
-                yazici.RentalEvent(kiralama.Id, islemYapan, "Talep oluşturuldu", "");
+                yazici.InsertRental(kiralama, sirketUnvani, vergiNumarasi, rezervasyon: true);
+                yazici.RentalEvent(kiralama.Id, islemYapan, "Talep oluşturuldu",
+                    paketAy > 0 ? paketAy + " aylık kurumsal paket" : kurumsal ? "Kurumsal kiralama" : "");
                 return kiralama;
             });
         }
@@ -239,7 +308,7 @@ namespace arackiralamaotomasyonu
                         throw new InvalidOperationException("İade kilometresi teslim kilometresinden küçük olamaz.");
                     yazici.InsertInspection(kiralama.Id, islemYapan, true, kontrolKaydi);
                     kiralama.ReturnedAt = DateTime.Now;
-                    kiralama.LateFee += LateDays(kiralama.End, kiralama.ReturnedAt.Value.Date) * kiralama.DailyRate;
+                    kiralama.LateFee += LateDays(kiralama.End, kiralama.ReturnedAt.Value.Date) * kiralama.LateDailyRate;
                     yazici.SaveBilling(kiralama);
                 }
                 else throw new InvalidOperationException("Bu işlem kiralamanın mevcut durumunda yapılamaz.");
@@ -250,6 +319,8 @@ namespace arackiralamaotomasyonu
             });
         }
 
+        internal const decimal MaxMonthlyRate = 2000000m;
+
         public void SaveVehicle(Guid islemYapan, Vehicle aracKaydi, string bakimNotu = "", byte[] gorsel = null, bool gorseliDegistir = false)
         {
             aracKaydi.Name = aracKaydi.Name.Trim();
@@ -257,6 +328,9 @@ namespace arackiralamaotomasyonu
             if (aracKaydi.Name.Length < 2 || !Regex.IsMatch(aracKaydi.Plate, @"^[0-9]{2} ?[A-Z]{1,3} ?[0-9]{2,4}$"))
                 throw new InvalidOperationException("Araç adı ve geçerli bir plaka girin (ör. 34 RT 120).");
             if (aracKaydi.DailyRate <= 0) throw new InvalidOperationException("Günlük ücret sıfırdan büyük olmalı.");
+            if (new[] { aracKaydi.MonthlyRate1To2, aracKaydi.MonthlyRate3To4, aracKaydi.MonthlyRate5To6 }
+                .Any(tutar => tutar.HasValue && (tutar.Value <= 0 || tutar.Value > MaxMonthlyRate)))
+                throw new InvalidOperationException("Aylık araç tarifeleri sıfırdan büyük ve en fazla " + FormTools.Money(MaxMonthlyRate) + " olmalı.");
             if (gorsel?.Length > 2097152) throw new InvalidOperationException("Araç fotoğrafı en fazla 2 MB olabilir.");
             bakimNotu = TrimNote(bakimNotu);
             veritabani.Write((veri, yazici) =>
@@ -280,6 +354,7 @@ namespace arackiralamaotomasyonu
                     throw new InvalidOperationException("Durum değişikliğinin gerekçesini yazın.");
                 if (ekle) aracKaydi.Id = Guid.NewGuid();
                 yazici.SaveVehicle(aracKaydi, ekle);
+                yazici.SaveMonthlyRates(aracKaydi);
                 if (gorseliDegistir) yazici.SavePhoto(aracKaydi.Id, gorsel);
                 if (halDegisikligi || bakimNotu.Length > 0)
                     yazici.MaintenanceEvent(aracKaydi.Id, islemYapan, aracKaydi.Status, bakimNotu);

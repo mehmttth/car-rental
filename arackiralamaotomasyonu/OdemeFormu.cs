@@ -21,9 +21,11 @@ namespace arackiralamaotomasyonu
             depozito.Items.AddRange(new object[] { "Bekliyor", "Alındı", "İade edildi" });
             odeme.SelectedIndex = (int)kiralama.Payment;
             depozito.SelectedIndex = (int)kiralama.DepositState;
-            odenen.Value = kiralama.Collected == 0 ? kiralama.Total + RentalStore.EstimatedLateFee(kiralama) : kiralama.Collected;
+            var beklenenTutar = kiralama.Total + RentalStore.EstimatedLateFee(kiralama);
+            odenen.Maximum = RentalStore.PaymentLimit(kiralama);
+            odenen.Value = kiralama.Collected == 0 ? Math.Min(beklenenTutar, odenen.Maximum) : kiralama.Collected;
             depozitoTutar.Value = kiralama.Deposit;
-            tutar.Text = kiralama.Code + " · Beklenen tutar " + FormTools.Money(kiralama.Total + RentalStore.EstimatedLateFee(kiralama));
+            tutar.Text = kiralama.Code + " · Beklenen tutar " + FormTools.Money(beklenenTutar);
         }
 
         private void kaydetButton_Click(object gonderen, EventArgs e) => FormTools.Run(this, () =>

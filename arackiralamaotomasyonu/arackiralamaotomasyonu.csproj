@@ -149,6 +149,7 @@
     <Compile Include="PostgresOperations.cs" />
     <Compile Include="RentalOperations.cs" />
     <Compile Include="RentalDocuments.cs" />
+    <Compile Include="OfislerFormu.cs"><SubType>Form</SubType></Compile>
     <Compile Include="VehiclePhotos.cs" />
     <Compile Include="AcilisEkrani.cs">
       <SubType>Form</SubType>
@@ -216,6 +217,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Database\004_eposta.sql">
       <LogicalName>DriveFlow.PostgreSql.Email</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Database\005_booking_terms.sql">
+      <LogicalName>DriveFlow.PostgreSql.BookingTerms</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Database\006_monthly_packages.sql">
+      <LogicalName>DriveFlow.PostgreSql.MonthlyPackages</LogicalName>
     </EmbeddedResource>
     <PackageReference Include="Npgsql" Version="8.0.9" />
   </ItemGroup>

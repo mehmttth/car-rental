@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
 namespace arackiralamaotomasyonu
 {
-    internal enum WorkspacePage { Home, Catalog, MyRentals, Profile, Fleet, RentalManagement, Members, Reports }
+    internal enum WorkspacePage { Home, Catalog, Offices, MyRentals, Profile, Fleet, RentalManagement, Members, Reports }
 
     internal sealed class WorkspacePages : Panel
     {

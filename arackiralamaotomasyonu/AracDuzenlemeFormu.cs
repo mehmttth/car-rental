@@ -37,8 +37,22 @@ namespace arackiralamaotomasyonu
                 FormTools.FleetLabel(aracKaydi?.Status ?? FleetStatus.Available));
             koltukSayi.Value = aracKaydi?.Seats ?? 5;
             gunlukUcret.Value = aracKaydi?.DailyRate ?? 1000;
+            aylik1.Value = aracKaydi?.MonthlyRate1To2 ?? 0;
+            aylik3.Value = aracKaydi?.MonthlyRate3To4 ?? 0;
+            aylik5.Value = aracKaydi?.MonthlyRate5To6 ?? 0;
+            gunlukUcret.ValueChanged += (gonderen, e) => UpdateRateHint();
+            UpdateRateHint();
             if (aracKaydi != null && depo.VehiclePhoto(aracKaydi.Id) != null) fotoDurum.Text = "Yüklenen fotoğraf kayıtlı.";
         }
+
+        private void UpdateRateHint()
+        {
+            var gunluk = gunlukUcret.Value;
+            tarifeIpucu.Text = "0 = otomatik · " + string.Join(" / ",
+                new[] { 1, 3, 5 }.Select(ay => FormTools.Money(Vehicle.SuggestedMonthlyRate(gunluk, ay))));
+        }
+
+        private static decimal? CustomRate(NumericUpDown input) => input.Value == 0 ? (decimal?)null : input.Value;
 
         private static void Fill(ComboBox acilirKutu, string[] secenekler, string secili)
         {
@@ -55,6 +69,7 @@ namespace arackiralamaotomasyonu
                     Id = aracKaydi?.Id ?? Guid.Empty, Name = adText.Text, Plate = plakaText.Text,
                     Category = sinifCombo.Text, Branch = subeCombo.Text, Transmission = vitesCombo.Text, Fuel = yakitCombo.Text,
                     Seats = (int)koltukSayi.Value, DailyRate = gunlukUcret.Value,
+                    MonthlyRate1To2 = CustomRate(aylik1), MonthlyRate3To4 = CustomRate(aylik3), MonthlyRate5To6 = CustomRate(aylik5),
                     Photo = gorselCombo.SelectedIndex - 1, Status = (FleetStatus)durumCombo.SelectedIndex
                 }, bakimNot.Text, fotograf, fotografiDegistir);
                 sayfalar.Back();

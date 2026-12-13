@@ -8,6 +8,8 @@ namespace arackiralamaotomasyonu
     partial class AracDuzenlemeFormu
     {
         private IContainer components = null;
+        private Label tarifeIpucu, aylik1Etiket, aylik3Etiket, aylik5Etiket;
+        private NumericUpDown aylik1, aylik3, aylik5;
 
         protected override void Dispose(bool disposing)
         {
@@ -341,7 +343,7 @@ namespace arackiralamaotomasyonu
             // 
             // geriButton
             // 
-            this.geriButton.Location = new Point(22, 646);
+            this.geriButton.Location = new Point(22, 748);
             this.geriButton.Name = "geriButton";
             this.geriButton.Ikon = arackiralamaotomasyonu.IkonTuru.Iptal;
             this.geriButton.Size = new Size(125, 39);
@@ -354,11 +356,11 @@ namespace arackiralamaotomasyonu
             this.geriButton.Cursor = Cursors.Hand;
             this.geriButton.UseMnemonic = false;
             this.geriButton.UseVisualStyleBackColor = false;
-            this.geriButton.TabIndex = 23;
+            this.geriButton.TabIndex = 24;
             // 
             // kaydetButton
             // 
-            this.kaydetButton.Location = new Point(414, 646);
+            this.kaydetButton.Location = new Point(414, 748);
             this.kaydetButton.Name = "kaydetButton";
             this.kaydetButton.Ikon = arackiralamaotomasyonu.IkonTuru.Kaydet;
             this.kaydetButton.Size = new Size(157, 39);
@@ -371,7 +373,7 @@ namespace arackiralamaotomasyonu
             this.kaydetButton.Cursor = Cursors.Hand;
             this.kaydetButton.UseMnemonic = false;
             this.kaydetButton.UseVisualStyleBackColor = false;
-            this.kaydetButton.TabIndex = 24;
+            this.kaydetButton.TabIndex = 25;
             this.Controls.Add(this.baslik);
             this.Controls.Add(this.aciklama);
             this.Controls.Add(this.adTextEtiket);
@@ -395,6 +397,40 @@ namespace arackiralamaotomasyonu
             this.Controls.Add(this.durumComboEtiket);
             this.Controls.Add(this.durumCombo);
             this.Controls.Add(this.durumNot);
+            this.Controls.Add(new Label
+            {
+                Location = new Point(22, 626), Size = new Size(550, 23), Text = "Kurumsal aylık tarifeler",
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold), ForeColor = Tema.Murekkep
+            });
+            this.aylik1Etiket = new Label { Location = new Point(22, 653), Size = new Size(172, 21), Text = "1–2 ay · TL / ay" };
+            this.aylik1 = new NumericUpDown
+            {
+                Location = new Point(22, 675), Size = new Size(172, 26), Maximum = RentalStore.MaxMonthlyRate,
+                DecimalPlaces = 2, ThousandsSeparator = true, AccessibleName = "1–2 aylık paketin aylık ücreti", TabIndex = 21
+            };
+            this.Controls.Add(this.aylik1Etiket);
+            this.Controls.Add(this.aylik1);
+            this.aylik3Etiket = new Label { Location = new Point(212, 653), Size = new Size(172, 21), Text = "3–4 ay · TL / ay" };
+            this.aylik3 = new NumericUpDown
+            {
+                Location = new Point(212, 675), Size = new Size(172, 26), Maximum = RentalStore.MaxMonthlyRate,
+                DecimalPlaces = 2, ThousandsSeparator = true, AccessibleName = "3–4 aylık paketin aylık ücreti", TabIndex = 22
+            };
+            this.Controls.Add(this.aylik3Etiket);
+            this.Controls.Add(this.aylik3);
+            this.aylik5Etiket = new Label { Location = new Point(402, 653), Size = new Size(172, 21), Text = "5–6 ay · TL / ay" };
+            this.aylik5 = new NumericUpDown
+            {
+                Location = new Point(402, 675), Size = new Size(172, 26), Maximum = RentalStore.MaxMonthlyRate,
+                DecimalPlaces = 2, ThousandsSeparator = true, AccessibleName = "5–6 aylık paketin aylık ücreti", TabIndex = 23
+            };
+            this.Controls.Add(this.aylik5Etiket);
+            this.Controls.Add(this.aylik5);
+            this.tarifeIpucu = new Label
+            {
+                Location = new Point(22, 707), Size = new Size(550, 23), ForeColor = Tema.Soluk
+            };
+            this.Controls.Add(this.tarifeIpucu);
             this.Controls.Add(this.geriButton);
             this.Controls.Add(this.kaydetButton);
             // 
@@ -403,9 +439,9 @@ namespace arackiralamaotomasyonu
             this.AutoScaleDimensions = new SizeF(96F, 96F);
             this.AutoScaleMode = AutoScaleMode.Dpi;
             this.AutoScroll = true;
-            this.AutoScrollMinSize = new Size(595, 713);
+            this.AutoScrollMinSize = new Size(595, 812);
             this.BackColor = Color.White;
-            this.ClientSize = new Size(595, 713);
+            this.ClientSize = new Size(595, 812);
             this.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;

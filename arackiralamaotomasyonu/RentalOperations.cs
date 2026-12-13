@@ -32,6 +32,8 @@ namespace arackiralamaotomasyonu
     {
         internal Rental Rental { get; set; }
         internal string Member { get; set; }
+        internal string CompanyName { get; set; }
+        internal string TaxNumber { get; set; }
         internal List<VehicleInspection> Inspections { get; set; }
         internal List<OperationEvent> Events { get; set; }
     }
@@ -77,7 +79,7 @@ namespace arackiralamaotomasyonu
 
         internal static int LateDays(DateTime vade, DateTime mevcut) => Math.Max(0, (mevcut.Date - vade.Date).Days);
         internal static decimal EstimatedLateFee(Rental kiralama) => kiralama.Status == RentalStatus.Active
-            ? kiralama.LateFee + LateDays(kiralama.End, DateTime.Today) * kiralama.DailyRate : kiralama.LateFee;
+            ? kiralama.LateFee + LateDays(kiralama.End, DateTime.Today) * kiralama.LateDailyRate : kiralama.LateFee;
 
         internal static string PaymentLabel(PaymentStatus hal, bool depozitoTutari = false)
         {
@@ -90,9 +92,11 @@ namespace arackiralamaotomasyonu
             return veritabani.ReadRelated((veri, okuyucu) =>
             {
                 var kiralama = RequireRental(veri, islemYapan, kimlik);
+                var sirket = kiralama.IsCorporate ? okuyucu.ReadCompany(kimlik) : (Name: (string)null, TaxNumber: (string)null);
                 return new RentalDetails
                 {
                     Rental = kiralama, Member = veri.Members.Single(m => m.Id == kiralama.MemberId).Name,
+                    CompanyName = sirket.Name, TaxNumber = sirket.TaxNumber,
                     Inspections = okuyucu.ReadInspections(kimlik), Events = okuyucu.ReadEvents(kimlik, false)
                 };
             });
@@ -122,21 +126,31 @@ namespace arackiralamaotomasyonu
                 if (!BlocksDates(r.Status)) throw new InvalidOperationException("Bu kiralamanın tarihleri değiştirilemez.");
                 if (aktif && (baslangicTarihi != r.Start || bitisTarihi <= r.End || bitisTarihi <= DateTime.Today))
                     throw new InvalidOperationException("Teslim edilmiş araç için yalnızca iade tarihi ileri alınabilir.");
-                if ((!aktif && baslangicTarihi < DateTime.Today) || bitisTarihi <= baslangicTarihi || (bitisTarihi - baslangicTarihi).Days > 60)
-                    throw new InvalidOperationException("Uygun bir alış tarihi ve 1–60 günlük kiralama aralığı seçin.");
+                if (!aktif && baslangicTarihi < DateTime.Today)
+                    throw new InvalidOperationException("Bugünden başlayan veya ileri tarihli bir alış günü seçin.");
+                short yeniPaketAy = 0;
+                if (r.PackageMonths > 0)
+                {
+                    yeniPaketAy = Rental.PackageTerm(baslangicTarihi, bitisTarihi);
+                    if ((!aktif && yeniPaketAy != r.PackageMonths) || (aktif && yeniPaketAy <= r.PackageMonths))
+                        throw new InvalidOperationException("Aylık paketin süresi teslimden önce sabittir. Teslimden sonra 6 aya kadar tam aylarla uzatılabilir.");
+                }
+                else if (bitisTarihi <= baslangicTarihi || (bitisTarihi - baslangicTarihi).Days > 60)
+                    throw new InvalidOperationException("1–60 günlük bir kiralama aralığı seçin.");
                 if (baslangicTarihi == r.Start && bitisTarihi == r.End) throw new InvalidOperationException("En az bir tarihi değiştirin.");
                 var aracKaydi = veri.Vehicles.Single(v => v.Id == r.VehicleId);
                 if (!IsFree(aracKaydi, veri.Rentals.Where(x => x.Id != r.Id), baslangicTarihi, bitisTarihi))
                     throw new InvalidOperationException("Araç yeni tarih aralığında müsait değil.");
                 var eskiBaslangic = r.Start;
                 var eskiBitis = r.End;
-                if (aktif && DateTime.Today > eskiBitis)
+                if (aktif && DateTime.Today > eskiBitis && r.PackageMonths == 0)
                 {
                     r.LateFee = EstimatedLateFee(r);
                     yazici.SaveBilling(r);
                 }
                 r.Start = baslangicTarihi;
                 r.End = bitisTarihi;
+                r.PackageMonths = yeniPaketAy;
                 yazici.SaveDates(r);
                 if (!aktif && r.Status == RentalStatus.Approved)
                 {
@@ -150,11 +164,14 @@ namespace arackiralamaotomasyonu
             });
         }
 
+        internal static decimal PaymentLimit(Rental kiralama)
+            => Math.Min(9999999999.99m, Math.Max(10000000m, Math.Max(kiralama.Collected, kiralama.Total + EstimatedLateFee(kiralama))));
+
         internal void SavePayment(Guid islemYapan, Guid kimlik, PaymentStatus odemeBilgisi, decimal tahsilEdilen,
             PaymentStatus depozitoDurumu, decimal depozitoTutari, string aciklamaNotu)
         {
             if (!Enum.IsDefined(typeof(PaymentStatus), odemeBilgisi) || !Enum.IsDefined(typeof(PaymentStatus), depozitoDurumu)
-                || tahsilEdilen < 0 || depozitoTutari < 0 || tahsilEdilen > 10000000 || depozitoTutari > 10000000)
+                || tahsilEdilen < 0 || depozitoTutari < 0 || depozitoTutari > 10000000)
                 throw new InvalidOperationException("Ödeme ve depozito bilgilerini kontrol edin.");
             if ((odemeBilgisi != PaymentStatus.Pending && tahsilEdilen == 0) || (depozitoDurumu != PaymentStatus.Pending && depozitoTutari == 0))
                 throw new InvalidOperationException("Tahsilat veya iade için sıfırdan büyük bir tutar girin.");
@@ -163,6 +180,7 @@ namespace arackiralamaotomasyonu
             {
                 RequireMember(veri, islemYapan, yonetici: true);
                 var r = RequireRental(veri, islemYapan, kimlik);
+                if (tahsilEdilen > PaymentLimit(r)) throw new InvalidOperationException("Tahsilat tutarını kontrol edin.");
                 if (odemeBilgisi == PaymentStatus.Refunded && r.Payment == PaymentStatus.Pending)
                     throw new InvalidOperationException("Önce bir tahsilat kaydı oluşturun.");
                 if (depozitoDurumu == PaymentStatus.Refunded && r.DepositState == PaymentStatus.Pending)

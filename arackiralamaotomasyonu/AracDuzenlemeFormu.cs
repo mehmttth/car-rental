@@ -28,7 +28,14 @@ namespace arackiralamaotomasyonu
             adText.Text = aracKaydi?.Name ?? "";
             plakaText.Text = aracKaydi?.Plate ?? "";
             Fill(sinifCombo, RentalStore.Categories, aracKaydi?.Category);
-            Fill(subeCombo, RentalStore.Branches, aracKaydi?.Branch);
+            var ofisAdlari = depo.Offices(yonetici.Id).Select(o => o.Name).ToArray();
+            Fill(subeCombo, ofisAdlari, aracKaydi?.Branch);
+            if (aracKaydi != null && !ofisAdlari.Contains(aracKaydi.Branch)) subeCombo.SelectedIndex = -1;
+            if (ofisAdlari.Length == 0)
+            {
+                aciklama.Text = "Araç kaydetmek için önce Ofislerimiz ekranından bir ofis ekleyin.";
+                kaydetButton.Enabled = false;
+            }
             Fill(vitesCombo, new[] { "Manuel", "Otomatik" }, aracKaydi?.Transmission);
             Fill(yakitCombo, new[] { "Benzin", "Dizel", "Hibrit", "Elektrik" }, aracKaydi?.Fuel);
             Fill(gorselCombo, new[] { "Görsel yok" }.Concat(RentalStore.PhotoNames).ToArray(), null);
@@ -57,7 +64,7 @@ namespace arackiralamaotomasyonu
         private static void Fill(ComboBox acilirKutu, string[] secenekler, string secili)
         {
             acilirKutu.Items.AddRange(secenekler);
-            acilirKutu.SelectedIndex = Math.Max(0, Array.IndexOf(secenekler, secili));
+            acilirKutu.SelectedIndex = secenekler.Length == 0 ? -1 : Math.Max(0, Array.IndexOf(secenekler, secili));
         }
 
         private void kaydetButton_Click(object gonderen, EventArgs e)

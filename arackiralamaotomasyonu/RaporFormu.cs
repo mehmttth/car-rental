@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -37,7 +37,8 @@ namespace arackiralamaotomasyonu
                 Guid? aracKaydi = arac.SelectedIndex > 0 ? aracKimlikleri[arac.SelectedIndex - 1] : (Guid?)null;
                 sube.Items.Clear();
                 sube.Items.Add("Tüm şubeler");
-                sube.Items.AddRange(RentalStore.Branches);
+                sube.Items.AddRange(veri.Offices.Where(o => o.Active).Select(o => o.Name).Concat(veri.Rentals.Select(r => r.Branch))
+                    .Distinct().OrderBy(ad => ad, StringComparer.Create(FormTools.Turkish, true)).ToArray());
                 sube.SelectedIndex = Math.Max(0, sube.Items.IndexOf(subeAdi ?? "Tüm şubeler"));
                 var secenekler = veri.Vehicles.OrderBy(v => v.Name).ThenBy(v => v.Plate).ToList();
                 aracKimlikleri = secenekler.Select(v => v.Id).ToArray();
@@ -70,14 +71,14 @@ namespace arackiralamaotomasyonu
         private IEnumerable<string[]> CsvRows()
         {
             yield return new[] { "Kod", "Üye", "Araç", "Plaka", "Şube", "Alış", "İade", "Durum", "Bedel (TL)",
-                "Gecikme (TL)", "Ödeme", "Net tahsilat (TL)", "Depozito (TL)", "Depozito durumu", "Kiralama türü", "Paket (ay)", "Aylık tarife (TL)" };
+                "Gecikme (TL)", "Ödeme", "Net tahsilat (TL)", "Depozito (TL)", "Depozito durumu", "Paket (ay)", "Aylık tarife (TL)" };
             foreach (var r in sonuclar)
                 yield return new[] { r.Code, MemberName(r), r.VehicleName, r.Plate, r.Branch,
                     r.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), r.End.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                     FormTools.RentalLabel(r.Status), r.Total.ToString("0.00", FormTools.Turkish),
                     RentalStore.EstimatedLateFee(r).ToString("0.00", FormTools.Turkish), RentalStore.PaymentLabel(r.Payment),
                     Net(r).ToString("0.00", FormTools.Turkish), r.Deposit.ToString("0.00", FormTools.Turkish),
-                    RentalStore.PaymentLabel(r.DepositState, true), r.IsCorporate ? "Kurumsal" : "Bireysel",
+                    RentalStore.PaymentLabel(r.DepositState, true),
                     r.PackageMonths > 0 ? r.PackageMonths.ToString(CultureInfo.InvariantCulture) : "",
                     r.PackageMonths > 0 ? r.PackageMonthlyRate.ToString("0.00", FormTools.Turkish) : "" };
         }

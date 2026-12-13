@@ -136,6 +136,30 @@ namespace arackiralamaotomasyonu
                         RecordVersion(baglanti, islemBlogu, 6, "uygulama");
                     }
                 }
+                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM driveflow.kurulum WHERE surum = 7", baglanti, islemBlogu))
+                {
+                    if (kontrol.ExecuteScalar() == null)
+                    {
+                        RunSchema(baglanti, islemBlogu, "DriveFlow.PostgreSql.OfficeManagement");
+                        RecordVersion(baglanti, islemBlogu, 7, "uygulama");
+                    }
+                }
+                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM driveflow.kurulum WHERE surum = 8", baglanti, islemBlogu))
+                {
+                    if (kontrol.ExecuteScalar() == null)
+                    {
+                        RunSchema(baglanti, islemBlogu, "DriveFlow.PostgreSql.MemberMonthlyPackages");
+                        RecordVersion(baglanti, islemBlogu, 8, "uygulama");
+                    }
+                }
+                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM driveflow.kurulum WHERE surum = 9", baglanti, islemBlogu))
+                {
+                    if (kontrol.ExecuteScalar() == null)
+                    {
+                        RunSchema(baglanti, islemBlogu, "DriveFlow.PostgreSql.OfficeRemoval");
+                        RecordVersion(baglanti, islemBlogu, 9, "uygulama");
+                    }
+                }
                 islemBlogu.Commit();
             }
         }
@@ -191,6 +215,14 @@ namespace arackiralamaotomasyonu
             using (var satir = komut.ExecuteReader())
                 while (satir.Read()) veri.Members.Add(ReadMember(satir));
 
+            using (var komut = new NpgsqlCommand("SELECT id, ad, adres, telefon, saatler, aktif FROM driveflow.ofisler ORDER BY id", baglanti, islemBlogu))
+            using (var satir = komut.ExecuteReader())
+                while (satir.Read()) veri.Offices.Add(new Office
+                {
+                    Id = satir.GetInt64(0), Name = satir.GetString(1), Address = satir.GetString(2),
+                    Phone = satir.GetString(3), Hours = satir.GetString(4), Active = satir.GetBoolean(5)
+                });
+
             const string araclar = @"SELECT id, ad, plaka, sinif, vites, yakit, sube, koltuk, gunluk_ucret, gorsel, durum,
                 aylik_1_2, aylik_3_4, aylik_5_6
                 FROM driveflow.araclar ORDER BY (gorsel < 0), gorsel, ad, id";
@@ -208,7 +240,7 @@ namespace arackiralamaotomasyonu
 
             const string kiralamalar = @"SELECT id, uye_id, arac_id, arac_adi, plaka, sube, alis_tarihi, iade_tarihi,
                 gunluk_ucret, durum, teslim_zamani, iade_zamani, gecikme_ucreti, odeme_durumu, tahsilat, depozito, depozito_durumu,
-                hafta_sonu_indirim_yuzdesi, sirket_unvani IS NOT NULL, paket_ay, paket_aylik_ucret
+                hafta_sonu_indirim_yuzdesi, eski_toplam_bedel, eski_gecikme_tarifesi, paket_ay, paket_aylik_ucret
                 FROM driveflow.kiralamalar";
             using (var komut = new NpgsqlCommand(kiralamalar, baglanti, islemBlogu))
             using (var satir = komut.ExecuteReader())
@@ -220,8 +252,10 @@ namespace arackiralamaotomasyonu
                     PickedUpAt = ReadTime(satir, 10), ReturnedAt = ReadTime(satir, 11),
                     LateFee = satir.GetDecimal(12), Payment = (PaymentStatus)satir.GetInt16(13), Collected = satir.GetDecimal(14),
                     Deposit = satir.GetDecimal(15), DepositState = (PaymentStatus)satir.GetInt16(16),
-                    WeekendDiscountPercent = satir.GetInt16(17), IsCorporate = satir.GetBoolean(18),
-                    PackageMonths = satir.GetInt16(19), PackageMonthlyRate = satir.GetDecimal(20)
+                    WeekendDiscountPercent = satir.GetInt16(17),
+                    HistoricalTotal = satir.IsDBNull(18) ? (decimal?)null : satir.GetDecimal(18),
+                    HistoricalLateDailyRate = satir.IsDBNull(19) ? (decimal?)null : satir.GetDecimal(19),
+                    PackageMonths = satir.GetInt16(20), PackageMonthlyRate = satir.GetDecimal(21)
                 });
             return veri;
         }
@@ -310,13 +344,14 @@ namespace arackiralamaotomasyonu
                 }
             }
 
-            internal void InsertRental(Rental kiralama, string sirketUnvani = null, string vergiNumarasi = null, bool rezervasyon = false)
+            internal void InsertRental(Rental kiralama)
             {
-                string alanlar = rezervasyon ? ", hafta_sonu_indirim_yuzdesi, sirket_unvani, vergi_numarasi, paket_ay, paket_aylik_ucret" : "";
-                string degerler = rezervasyon ? ", @discount, @company, @tax, @months, @monthly" : "";
+                bool paket = kiralama.PackageMonths > 0;
+                string paketAlanlari = paket ? ", paket_ay, paket_aylik_ucret" : "";
+                string paketDegerleri = paket ? ", @months, @monthly" : "";
                 string sql = @"INSERT INTO driveflow.kiralamalar (id, uye_id, arac_id, arac_adi, plaka, sube,
-                    alis_tarihi, iade_tarihi, gunluk_ucret, durum, teslim_zamani, iade_zamani" + alanlar + @")
-                    VALUES (@id, @uye, @arac, @ad, @plaka, @sube, @alis, @iade, @ucret, @durum, @teslim, @iade_zaman" + degerler + ")";
+                    alis_tarihi, iade_tarihi, gunluk_ucret, durum, teslim_zamani, iade_zamani" + paketAlanlari + @")
+                    VALUES (@id, @uye, @arac, @ad, @plaka, @sube, @alis, @iade, @ucret, @durum, @teslim, @iade_zaman" + paketDegerleri + ")";
                 using (var komut = new NpgsqlCommand(sql, baglanti, islemBlogu))
                 {
                     komut.Parameters.AddWithValue("uye", kiralama.MemberId);
@@ -327,11 +362,8 @@ namespace arackiralamaotomasyonu
                     komut.Parameters.AddWithValue("alis", NpgsqlDbType.Date, kiralama.Start.Date);
                     komut.Parameters.AddWithValue("iade", NpgsqlDbType.Date, kiralama.End.Date);
                     komut.Parameters.AddWithValue("ucret", kiralama.DailyRate);
-                    if (rezervasyon)
+                    if (paket)
                     {
-                        komut.Parameters.Add(Status("discount", kiralama.WeekendDiscountPercent));
-                        komut.Parameters.Add(Text("company", sirketUnvani));
-                        komut.Parameters.Add(Text("tax", vergiNumarasi));
                         komut.Parameters.Add(Status("months", kiralama.PackageMonths));
                         komut.Parameters.Add(Number("monthly", kiralama.PackageMonthlyRate));
                     }

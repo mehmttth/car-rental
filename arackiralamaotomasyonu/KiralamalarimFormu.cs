@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -39,7 +39,7 @@ namespace arackiralamaotomasyonu
                     if (durumCombo.SelectedIndex > 0 && (int)r.Status != durumCombo.SelectedIndex - 1) continue;
                     if (!FormTools.Matches(arama.Text, r.Code, r.Plate, r.VehicleName)) continue;
                     int gecikmeli = r.Status == RentalStatus.Active ? RentalStore.LateDays(r.End, DateTime.Today) : 0;
-                    FormTools.AddRow(kiralamaGrid, r, r.Code, r.VehicleName + (r.IsCorporate ? " · Kurumsal" : ""), r.Start.ToString("dd.MM.yyyy"),
+                    FormTools.AddRow(kiralamaGrid, r, r.Code, r.VehicleName, r.Start.ToString("dd.MM.yyyy"),
                         r.End.ToString("dd.MM.yyyy"), FormTools.Money(r.Total + RentalStore.EstimatedLateFee(r)),
                         gecikmeli > 0 ? gecikmeli + " gün gecikti" : FormTools.RentalLabel(r.Status));
                 }
@@ -54,7 +54,7 @@ namespace arackiralamaotomasyonu
             var kiralama = FormTools.Selected<Rental>(kiralamaGrid);
             detayButton.Enabled = kiralama != null;
             iptalButton.Enabled = kiralama != null && (kiralama.Status == RentalStatus.Pending || kiralama.Status == RentalStatus.Approved);
-            tarihButton.Enabled = kiralama != null && RentalStore.BlocksDates(kiralama.Status);
+            tarihButton.Enabled = kiralama != null && !kiralama.HistoricalTotal.HasValue && RentalStore.BlocksDates(kiralama.Status);
             tarihButton.Text = kiralama?.Status == RentalStatus.Active ? "Süreyi uzat" : "Tarihleri değiştir";
         }
 

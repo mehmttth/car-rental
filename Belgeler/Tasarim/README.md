@@ -1,19 +1,6 @@
 # DriveFlow — Arayüz Tasarımı
 
-Mavi-beyaz yeniden tasarımın kaynak dosyaları. Canlı tasarım tuvali: https://claude.ai/artifact/2NL138wD3cUb8G3uYgsJQz (yalnızca sahibine açık; paylaşmak için sayfadaki Paylaş menüsü).
-
-## İçerik
-
-| Dosya | Ekran |
-| --- | --- |
-| `Main.dc.html` | Giriş |
-| `Panel.dc.html` | Yönetim özeti (göstergeler, gelir ve filo grafikleri) |
-| `Katalog.dc.html` | Üye araç kataloğu |
-| `Stil.dc.html` | Renk ve yazı rehberi |
-| `canvas.json` | Tuvaldeki pano yerleşimi |
-| `DriveFlowTasarim.zip` | Yukarıdakilerin tek paket hali |
-
-`.dc.html` dosyaları tasarım tuvalinin biçimidir; tarayıcıda tek başına açıldığında eksik görünür. Tasarımdaki fotoğraflar projedeki `arackiralamaotomasyonu/Assets` klasöründen alınmıştır (`hero.jpg`, `thumb-0…5.jpg`).
+Mavi-beyaz arayüzün renk ve yazı rehberi. Ekran tasarımları tasarım tuvalinde: https://claude.ai/artifact/2NL138wD3cUb8G3uYgsJQz (yalnızca sahibine açık; paylaşmak için sayfadaki Paylaş menüsü).
 
 ## Renkler
 

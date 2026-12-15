@@ -94,7 +94,7 @@ arackiralamaotomasyonu/
 ├─ YerelPostgresKurulumu.cs    Yerel sunucunun otomatik kurulumu
 ├─ Database/                   SQL dosyaları (schema, 002, 003, 004)
 └─ Assets/                     Logo, ikon ve araç görselleri
-Belgeler/                      Veritabanı şeması, sunum notları, tasarım dosyaları
+Belgeler/                      Veritabanı şeması, sunum notları, renk rehberi, ekran GIF'i
 ```
 
 ## Kullanılan teknolojiler

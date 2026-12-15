@@ -4,7 +4,7 @@ DriveFlow, bir araç kiralama firmasının günlük işlerini tek uygulamada top
 
 C# WinForms (.NET Framework 4.7.2) ile yazıldı, veriler PostgreSQL'de tutuluyor.
 
-![Formlar](Belgeler/FormKontrolu.png)
+![DriveFlow ekranları](Belgeler/DriveFlow.gif)
 
 ## Özellikler
 

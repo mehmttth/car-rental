@@ -135,10 +135,10 @@ Konuşma notu: Kurulumu mümkün olduğunca otomatik yaptık. PostgreSQL yüklü
 
 ## Slayt 12 — Kapanış ve Geliştirme Fikirleri
 
-- Özet: iki rollü, PostgreSQL tabanlı, kuralları veritabanı kısıtlarıyla da korunan bir kiralama otomasyonu
+- Özet: Üye, ofis personeli ve yönetici olmak üzere üç rollü, PostgreSQL tabanlı bir kiralama otomasyonu. Kiralama kuralları veritabanı kısıtlarıyla da korunuyor.
 - Geliştirme fikri: gerçek bir ödeme altyapısı ile entegrasyon (şu an simülasyon)
 - Geliştirme fikri: sıfırlama kodunun e-posta veya SMS ile gönderilmesi (şu an yönetici kodu üyeye iletiyor)
-- Geliştirme fikri: şube bazlı yetkilendirme ve birden fazla yönetici rolü
+- Geliştirme fikri: farklı yetkilere sahip birden fazla yönetici rolü
 - Teşekkürler, sorular
 
 Konuşma notu: Projede Windows Forms ile kullanıcı dostu bir arayüzü, katmanlı bir mimari ve güvenilir bir veritabanı tasarımıyla birleştirmeye çalıştık. Dinlediğiniz için teşekkür ederim, sorularınızı alabilirim.

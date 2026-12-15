@@ -70,11 +70,13 @@ namespace arackiralamaotomasyonu
         private void girisButton_Click(object gonderen, EventArgs e) => SignIn(epostaText.Text, parolaText.Text);
         private void uyeDemoButton_Click(object gonderen, EventArgs e) => SignIn(RentalStore.DemoMember, RentalStore.MemberPassword);
         private void adminDemoButton_Click(object gonderen, EventArgs e) => SignIn(RentalStore.DemoAdmin, RentalStore.AdminPassword);
+        private void personelDemoButton_Click(object gonderen, EventArgs e) => SignIn(RentalStore.DemoStaff, RentalStore.StaffPassword);
         private void parolaGoster_CheckedChanged(object gonderen, EventArgs e) => parolaText.UseSystemPasswordChar = !parolaGoster.Checked;
 
         private void SignIn(string epostaAdresi, string parola)
         {
-            FormTools.Run(this, () => OpenDashboard(depo.Authenticate(epostaAdresi, parola)));
+            FormTools.RunInBackground(this, () => depo.Authenticate(epostaAdresi, parola), OpenDashboard,
+                girisButton, "Giriş yapılıyor…", uyeDemoButton, personelDemoButton, adminDemoButton, kayitButton, parolaSifirlaButton);
         }
 
         private void kayitButton_Click(object gonderen, EventArgs e)
@@ -96,15 +98,19 @@ namespace arackiralamaotomasyonu
         private void OpenDashboard(Member uye)
         {
             var sayfalar = new WorkspacePages(this);
-            if (uye.IsAdmin)
+            if (uye.IsAdmin || uye.IsStaff)
             {
+                // Personel aynı paneli kısıtlı hâliyle kullanır: üyeler ve raporlar sayfaları yoktur.
                 var ana = new AdminFormu(depo, uye, sayfalar, ShowLogin);
                 sayfalar.AddPage(WorkspacePage.Home, () => ana, f => ((AdminFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.Offices, () => new OfislerFormu(depo, uye, sayfalar), f => ((OfislerFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.Fleet, () => new FiloYonetimiFormu(depo, uye, sayfalar), f => ((FiloYonetimiFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.RentalManagement, () => new KiralamaYonetimiFormu(depo, uye, sayfalar), f => ((KiralamaYonetimiFormu)f).RefreshPage());
-                sayfalar.AddPage(WorkspacePage.Members, () => new UyeYonetimiFormu(depo, uye, sayfalar), f => ((UyeYonetimiFormu)f).RefreshPage());
-                sayfalar.AddPage(WorkspacePage.Reports, () => new RaporFormu(depo, uye.Id, sayfalar), f => ((RaporFormu)f).RefreshPage());
+                if (uye.IsAdmin)
+                {
+                    sayfalar.AddPage(WorkspacePage.Members, () => new UyeYonetimiFormu(depo, uye, sayfalar), f => ((UyeYonetimiFormu)f).RefreshPage());
+                    sayfalar.AddPage(WorkspacePage.Reports, () => new RaporFormu(depo, uye.Id, sayfalar), f => ((RaporFormu)f).RefreshPage());
+                }
             }
             else
             {
@@ -165,7 +171,7 @@ namespace arackiralamaotomasyonu
 
         private void ShowDemoControls()
         {
-            demoEtiket.Visible = uyeDemoButton.Visible = adminDemoButton.Visible = RentalStore.DemoEnabled;
+            demoEtiket.Visible = uyeDemoButton.Visible = personelDemoButton.Visible = adminDemoButton.Visible = RentalStore.DemoEnabled;
         }
     }
 }

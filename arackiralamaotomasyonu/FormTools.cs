@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
@@ -41,6 +43,30 @@ namespace arackiralamaotomasyonu
                 MessageBox.Show(sahip, "Veriler okunamadı veya kaydedilemedi.\n" + hata.Message, "DriveFlow",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// Parola doğrulama gibi uzun süren işi arka planda çalıştırır; bu sırada pencere donmaz.
+        /// Düğmede bekleme metni görünür, verilen denetimler kilitlenir. Sonuç ve hatalar arayüz iş parçacığında ele alınır.
+        /// </summary>
+        internal static async void RunInBackground<T>(Form sahip, Func<T> arkaPlanIsi, Action<T> bitince,
+            Control dugme, string beklemeMetni, params Control[] kilitlenecekler)
+        {
+            var denetimler = new[] { dugme }.Concat(kilitlenecekler).ToArray();
+            var eskiDurumlar = denetimler.Select(denetim => denetim.Enabled).ToArray();
+            string eskiMetin = dugme.Text;
+            foreach (var denetim in denetimler) denetim.Enabled = false;
+            dugme.Text = beklemeMetni;
+            sahip.UseWaitCursor = true;
+            var gorev = Task.Run(arkaPlanIsi);
+            try { await gorev; }
+            catch (Exception) { /* Hata aşağıda Run içinde yeniden fırlatılıp gösterilir. */ }
+            if (sahip.IsDisposed) return;
+            sahip.UseWaitCursor = false;
+            dugme.Text = eskiMetin;
+            for (int i = 0; i < denetimler.Length; i++)
+                if (!denetimler[i].IsDisposed) denetimler[i].Enabled = eskiDurumlar[i];
+            Run(sahip, () => bitince(gorev.GetAwaiter().GetResult()));
         }
 
         internal static void Inform(Form sahip, string mesaj)

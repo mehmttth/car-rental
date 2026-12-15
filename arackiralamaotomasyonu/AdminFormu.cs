@@ -28,7 +28,20 @@ namespace arackiralamaotomasyonu
             this.sayfalar = sayfalar;
             this.cikisYap = cikisYap;
             GrafikleriHazirla();
-            sayfalar.AttachMenu(this, menuPanel, anasayfaButton, (WorkspacePage.Fleet, filoButton),
+            if (yonetici.IsStaff)
+            {
+                // Personel paneli: üyeler ve raporlar yok; özet kendi ofisine göre hesaplanır.
+                uyeButton.Visible = raporButton.Visible = false;
+                ofislerButton.Location = uyeButton.Location;
+                Text = "DriveFlow | Personel Paneli";
+                rolEtiket.Text = "Personel paneli";
+                anasayfaButton.Text = baslik.Text = "Ofis özeti";
+                uyeEtiket.Text = "Bugün alınacak";
+                uyeAciklama.Text = "Teslimi bugün yapılacak onaylı kiralamalar";
+                sayfalar.AttachMenu(this, menuPanel, anasayfaButton, (WorkspacePage.Fleet, filoButton),
+                    (WorkspacePage.RentalManagement, kiralamaButton), (WorkspacePage.Offices, ofislerButton));
+            }
+            else sayfalar.AttachMenu(this, menuPanel, anasayfaButton, (WorkspacePage.Fleet, filoButton),
                 (WorkspacePage.RentalManagement, kiralamaButton), (WorkspacePage.Members, uyeButton),
                 (WorkspacePage.Reports, raporButton), (WorkspacePage.Offices, ofislerButton));
         }
@@ -43,7 +56,14 @@ namespace arackiralamaotomasyonu
                 Motion.CountUp(filoDeger, veri.Vehicles.Count(v => v.Status != FleetStatus.Archived));
                 Motion.CountUp(bekleyenDeger, veri.Rentals.Count(r => r.Status == RentalStatus.Pending));
                 Motion.CountUp(teslimDeger, veri.Rentals.Count(r => r.Status == RentalStatus.Active));
-                Motion.CountUp(uyeDeger, veri.Members.Count(m => !m.IsAdmin && !m.Disabled));
+                if (yonetici.IsStaff)
+                {
+                    string ofis = veri.Offices.FirstOrDefault(o => o.Id == yonetici.OfficeId)?.Name ?? "";
+                    aciklama.Text = ofis + " ofisinin filosunu ve kiralamalarını takip edin.";
+                    Motion.CountUp(uyeDeger, veri.Rentals.Count(r => r.Status == RentalStatus.Approved
+                        && r.Start <= DateTime.Today && r.End > DateTime.Today));
+                }
+                else Motion.CountUp(uyeDeger, veri.Members.Count(m => m.IsCustomer && !m.Disabled));
                 Motion.CountUp(iadeDeger, iadeEdilenler.Count);
                 Motion.CountUp(tutarDeger, iadeEdilenler.Sum(r => r.Total + r.LateFee), FormTools.Money, 900);
                 takipMetin.Text = geciken == 0 ? "İadesi geciken araç yok."

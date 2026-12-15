@@ -205,7 +205,6 @@
     <None Include="App.config" />
     <None Include="Assets\*.jpg" />
     <None Include="Assets\logo.png" />
-    <None Include="Assets\splash-arac.png" />
     <None Include="Assets\uygulama.ico" />
     <EmbeddedResource Include="Database\schema.sql">
       <LogicalName>DriveFlow.PostgreSql.Schema</LogicalName>
@@ -233,6 +232,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Database\009_office_removal.sql">
       <LogicalName>DriveFlow.PostgreSql.OfficeRemoval</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Database\010_arac_gorselleri.sql">
+      <LogicalName>DriveFlow.PostgreSql.VehiclePhotos</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Database\011_roller.sql">
+      <LogicalName>DriveFlow.PostgreSql.Roles</LogicalName>
     </EmbeddedResource>
     <PackageReference Include="Npgsql" Version="8.0.9" />
   </ItemGroup>

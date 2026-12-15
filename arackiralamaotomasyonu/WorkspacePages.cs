@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace arackiralamaotomasyonu
@@ -106,8 +107,16 @@ namespace arackiralamaotomasyonu
             yerlesim.SuspendLayout();
             yerlesim.ColumnStyles[0].Width = tamGenislik;
             foreach (Control denetim in menuPaneli.Controls)
-                if (denetim is YuvarlakDugme dugme && dugme != daraltDugmesi) dugme.Width = Math.Max(48, tamGenislik - 24);
-            daraltDugmesi.Left = Math.Max(18, tamGenislik - 48);
+                if (denetim is YuvarlakDugme dugme && dugme != daraltDugmesi)
+                {
+                    dugme.Width = Math.Max(48, tamGenislik - 24);
+                    dugme.Left = (tamGenislik - dugme.Width) / 2;
+                }
+            // Açık menüde sağ üst köşede, dar menüde tam ortada; animasyon boyunca iki konum arasında kayar.
+            float acilma = acikMenuGenisligi <= DarMenuGenisligi ? 1f
+                : Math.Max(0f, Math.Min(1f, (genislik - DarMenuGenisligi) / (acikMenuGenisligi - DarMenuGenisligi)));
+            float ortada = (tamGenislik - daraltDugmesi.Width) / 2f, sagda = tamGenislik - 48;
+            daraltDugmesi.Left = (int)Math.Round(ortada + (sagda - ortada) * acilma);
             yerlesim.ResumeLayout(true);
         }
 
@@ -212,6 +221,28 @@ namespace arackiralamaotomasyonu
             FormTools.Run(pencere, () => mevcut.Refresh?.Invoke(mevcut.Root));
         }
 
+        /// <summary>
+        /// Sabit konumlu (sağa bağlı ya da yayılan denetimi olmayan) geniş sayfalar tasarım genişliğinde çizilir.
+        /// Alan daha genişse (ör. menü daraltılınca) bütün içerik yatayda ortalanır; sonradan eklenen denetimler de aynı payla kayar.
+        /// </summary>
+        private static void YataydaOrtala(Form icerik, int tasarimGenisligi)
+        {
+            int uygulanan = 0;
+            void Ortala()
+            {
+                int pay = Math.Max(0, (icerik.ClientSize.Width - tasarimGenisligi) / 2);
+                if (pay == uygulanan) return;
+                icerik.SuspendLayout();
+                foreach (Control denetim in icerik.Controls) denetim.Left += pay - uygulanan;
+                uygulanan = pay;
+                icerik.ResumeLayout(false);
+                icerik.Invalidate(true); // Menü animasyonu sırasında kayan kartlar iz bırakmasın.
+            }
+            icerik.ControlAdded += (gonderen, e) => e.Control.Left += uygulanan;
+            icerik.Resize += (gonderen, e) => Ortala();
+            Ortala();
+        }
+
         internal static Panel CreateSurface(Form icerik)
         {
             var yuzey = new Panel { Dock = DockStyle.Fill, BackColor = icerik.BackColor };
@@ -225,6 +256,9 @@ namespace arackiralamaotomasyonu
             if (tercihEdilen.Width >= 900)
             {
                 icerik.Dock = DockStyle.Fill;
+                bool sabitYerlesim = icerik.Controls.Cast<Control>()
+                    .All(c => c.Dock == DockStyle.None && (c.Anchor & AnchorStyles.Right) == 0);
+                if (sabitYerlesim) YataydaOrtala(icerik, tercihEdilen.Width);
             }
             else
             {

@@ -22,9 +22,6 @@ namespace arackiralamaotomasyonu
             this.gorselPanel = new arackiralamaotomasyonu.KapakPanel();
             this.markaSimgesi = new PictureBox();
             this.gorselBaslik = new Label();
-            this.gorselAciklama = new Label();
-            this.subeler = new Label();
-            this.sureEtiket = new Label();
             this.kayitKarti = new arackiralamaotomasyonu.YuvarlakPanel();
             this.baslik = new Label();
             this.aciklama = new Label();
@@ -64,9 +61,6 @@ namespace arackiralamaotomasyonu
             this.gorselPanel.BackgroundImage = global::arackiralamaotomasyonu.Properties.Resources.Hero;
             this.gorselPanel.Controls.Add(this.markaSimgesi);
             this.gorselPanel.Controls.Add(this.gorselBaslik);
-            this.gorselPanel.Controls.Add(this.gorselAciklama);
-            this.gorselPanel.Controls.Add(this.subeler);
-            this.gorselPanel.Controls.Add(this.sureEtiket);
             this.gorselPanel.Location = new Point(0, 0);
             this.gorselPanel.Name = "gorselPanel";
             this.gorselPanel.Size = new Size(560, 700);
@@ -93,41 +87,6 @@ namespace arackiralamaotomasyonu
             this.gorselBaslik.Text = "Yolculuk burada\nbaşlar.";
             this.gorselBaslik.UseMnemonic = false;
             this.gorselBaslik.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // gorselAciklama
-            // 
-            this.gorselAciklama.BackColor = Color.Transparent;
-            this.gorselAciklama.Font = new Font("Segoe UI", 12F);
-            this.gorselAciklama.ForeColor = Color.FromArgb(211, 224, 242);
-            this.gorselAciklama.Location = new Point(48, 260);
-            this.gorselAciklama.Name = "gorselAciklama";
-            this.gorselAciklama.Size = new Size(440, 52);
-            this.gorselAciklama.Text = "Aracını seç, tarihlerini belirle ve kiralamanı tek ekrandan yönet.";
-            this.gorselAciklama.UseMnemonic = false;
-            // 
-            // subeler
-            // 
-            this.subeler.BackColor = Color.FromArgb(10, 37, 64);
-            this.subeler.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            this.subeler.ForeColor = Color.White;
-            this.subeler.Location = new Point(48, 624);
-            this.subeler.Name = "subeler";
-            this.subeler.Size = new Size(150, 36);
-            this.subeler.Text = "İstanbul · Ankara";
-            this.subeler.UseMnemonic = false;
-            this.subeler.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // sureEtiket
-            // 
-            this.sureEtiket.BackColor = Color.FromArgb(10, 37, 64);
-            this.sureEtiket.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            this.sureEtiket.ForeColor = Color.White;
-            this.sureEtiket.Location = new Point(208, 624);
-            this.sureEtiket.Name = "sureEtiket";
-            this.sureEtiket.Size = new Size(160, 36);
-            this.sureEtiket.Text = "1–60 gün kiralama";
-            this.sureEtiket.UseMnemonic = false;
-            this.sureEtiket.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // kayitKarti
             // 
@@ -458,9 +417,6 @@ namespace arackiralamaotomasyonu
         private KapakPanel gorselPanel;
         private PictureBox markaSimgesi;
         private Label gorselBaslik;
-        private Label gorselAciklama;
-        private Label subeler;
-        private Label sureEtiket;
         private YuvarlakPanel kayitKarti;
         private Label baslik;
         private Label aciklama;

@@ -12,6 +12,9 @@ namespace arackiralamaotomasyonu
     public enum RentalStatus { Pending, Approved, Active, Returned, Cancelled, Rejected }
     public enum FleetStatus { Available, Maintenance, Archived }
 
+    /// <summary>Hesap rolü. Veritabanında uyeler.rol sütununda metin olarak tutulur.</summary>
+    public enum MemberRole { Customer, Staff, Admin }
+
     public class Member
     {
         public Guid Id { get; set; }
@@ -22,7 +25,17 @@ namespace arackiralamaotomasyonu
         public DateTime LicenseDate { get; set; }
         public string Salt { get; set; }
         public string PasswordHash { get; set; }
-        public bool IsAdmin { get; set; }
+        [XmlIgnore] public MemberRole Role { get; set; }
+        /// <summary>Personelin bağlı olduğu ofis; diğer rollerde boştur.</summary>
+        [XmlIgnore] internal long? OfficeId { get; set; }
+        /// <summary>Eski XML verilerindeki "yönetici" bayrağıyla uyumluluk için; yeni kodda Role kullanılır.</summary>
+        public bool IsAdmin
+        {
+            get => Role == MemberRole.Admin;
+            set { if (value) Role = MemberRole.Admin; else if (Role == MemberRole.Admin) Role = MemberRole.Customer; }
+        }
+        [XmlIgnore] public bool IsStaff => Role == MemberRole.Staff;
+        [XmlIgnore] public bool IsCustomer => Role == MemberRole.Customer;
         public bool Disabled { get; set; }
         [XmlIgnore] internal int FailedLogins { get; set; }
         [XmlIgnore] internal DateTime? LockedUntil { get; set; }
@@ -140,11 +153,22 @@ namespace arackiralamaotomasyonu
     {
         public const string DemoAdmin = "driveflow.admin@outlook.com";
         public const string DemoMember = "deniz.kaya@gmail.com";
+        /// <summary>Kadıköy ofisinin personel hesabı (demo açıkken oluşturulur).</summary>
+        public const string DemoStaff = "demo.personel@driveflow.local";
         public const string AdminPassword = "DriveFlowAdmin26!";
         public const string MemberPassword = "DriveFlowUye26!";
+        public const string StaffPassword = "DriveFlowPersonel26!";
         public static readonly string[] Categories = { "Ekonomi", "Sedan", "SUV", "Premium" };
         public static readonly string[] Branches = { "İstanbul · Kadıköy", "İstanbul · Havalimanı", "Ankara · Çankaya" };
-        public static readonly string[] PhotoNames = { "Renault Clio", "Fiat Egea", "Toyota Corolla", "Dacia Duster", "Peugeot 3008", "BMW 320i" };
+        public static readonly string[] ModelNames = { "Renault Clio", "Fiat Egea", "Toyota Corolla", "Dacia Duster", "Peugeot 3008", "BMW 320i" };
+        // Her modelin üç katalog görseli var (renk ve açı farklı); görsel numarası = model * 3 + seçenek.
+        private static readonly string[][] PhotoColors =
+        {
+            new[] { "kırmızı", "beyaz", "gri" }, new[] { "lacivert", "gümüş", "siyah" }, new[] { "koyu gri", "beyaz", "mavi" },
+            new[] { "bej", "haki", "beyaz" }, new[] { "siyah", "mavi", "gri" }, new[] { "mavi", "beyaz", "siyah" }
+        };
+        public static readonly string[] PhotoNames = ModelNames
+            .SelectMany((model, sira) => PhotoColors[sira].Select(renk => model + " · " + renk)).ToArray();
         private static readonly XmlSerializer Serializer = new XmlSerializer(typeof(RentalData));
         private readonly PostgresDatabase veritabani;
 
@@ -163,12 +187,13 @@ namespace arackiralamaotomasyonu
             var depo = new RentalStore(PostgresDatabase.OpenConfigured(),
                 Path.Combine(PostgresDatabase.LocalSettingsFolder, "veriler.xml"));
             depo.BootstrapAdministrator();
+            depo.EnsureStaffAccounts();
             return depo;
         }
 
         public Member Authenticate(string epostaAdresi, string parola)
         {
-            if (!DemoEnabled && (SameEmail(DemoAdmin, epostaAdresi) || SameEmail(DemoMember, epostaAdresi)))
+            if (!DemoEnabled && IsDemoEmail(epostaAdresi))
                 throw new InvalidOperationException("Demo hesapları bu oturumda devre dışı.");
             var sonuc = veritabani.WithLogin(epostaAdresi, (uye, yazici) =>
             {
@@ -203,7 +228,7 @@ namespace arackiralamaotomasyonu
                 throw new InvalidOperationException("Ehliyetinizi en az iki yıl önce ve 18 yaşınızı doldurduktan sonra almış olmalısınız.");
             ValidatePassword(parola);
 
-            var uye = MakeMember(ad, epostaAdresi, telefonNo, dogum.Date, ehliyet.Date, parola, false);
+            var uye = MakeMember(ad, epostaAdresi, telefonNo, dogum.Date, ehliyet.Date, parola, MemberRole.Customer);
             return veritabani.Write((veri, yazici) =>
             {
                 if (veri.Members.Any(m => SameEmail(m.Email, epostaAdresi)))
@@ -219,6 +244,23 @@ namespace arackiralamaotomasyonu
             {
                 var uye = RequireMember(veri, islemYapan);
                 if (uye.IsAdmin) return veri;
+                if (uye.IsStaff)
+                {
+                    // Personel yalnız kendi ofisindeki araçları ve bu araçların kiralamalarını görür.
+                    // Müşteri bilgileri ekranlarda gereken alanlarla sınırlanır (parola özeti vb. taşınmaz).
+                    string ofis = StaffOffice(veri, uye);
+                    var araclar = veri.Vehicles.Where(v => v.Branch == ofis && v.Status != FleetStatus.Archived).ToList();
+                    var aracKimlikleri = new HashSet<Guid>(araclar.Select(v => v.Id));
+                    var kiralamalar = veri.Rentals.Where(r => aracKimlikleri.Contains(r.VehicleId)).ToList();
+                    var musteriler = new HashSet<Guid>(kiralamalar.Select(r => r.MemberId));
+                    return new RentalData
+                    {
+                        Members = new[] { uye }.Concat(veri.Members.Where(m => musteriler.Contains(m.Id)).Select(PublicCopy)).ToList(),
+                        Offices = veri.Offices.Where(o => o.Active).ToList(),
+                        Vehicles = araclar,
+                        Rentals = kiralamalar
+                    };
+                }
                 return new RentalData
                 {
                     Members = new List<Member> { uye },
@@ -256,7 +298,7 @@ namespace arackiralamaotomasyonu
                 throw new InvalidOperationException("Aylık paket için bugünden başlayan veya ileri tarihli, 1–6 aylık bir süre seçin.");
             return veritabani.Write((veri, yazici) =>
             {
-                if (RequireMember(veri, islemYapan).IsAdmin) throw new InvalidOperationException("Kiralama için üye hesabı kullanın.");
+                if (!RequireMember(veri, islemYapan).IsCustomer) throw new InvalidOperationException("Kiralama için üye hesabı kullanın.");
                 var aracKaydi = veri.Vehicles.FirstOrDefault(v => v.Id == aracKimligi);
                 if (aracKaydi == null || !IsFree(aracKaydi, veri.Rentals, baslangicTarihi, bitisTarihi))
                     throw new InvalidOperationException("Araç seçilen tarihlerde müsait değil.");
@@ -283,7 +325,9 @@ namespace arackiralamaotomasyonu
             {
                 var uye = RequireMember(veri, islemYapan);
                 var kiralama = veri.Rentals.FirstOrDefault(r => r.Id == kiralamaKimligi);
-                if (kiralama == null || (!uye.IsAdmin && kiralama.MemberId != islemYapan))
+                // Yönetici her kiralamayı, personel yalnız kendi ofisindekileri yönetir; müşteri yalnız kendi talebini iptal eder.
+                bool gorevli = kiralama != null && CanManageRental(veri, uye, kiralama);
+                if (kiralama == null || (!gorevli && kiralama.MemberId != islemYapan))
                     throw new InvalidOperationException("Kiralama kaydına erişilemiyor.");
                 bool bekleyen = kiralama.Status == RentalStatus.Pending;
                 bool onaylanan = kiralama.Status == RentalStatus.Approved;
@@ -292,9 +336,9 @@ namespace arackiralamaotomasyonu
                 if ((sonraki == RentalStatus.Cancelled || sonraki == RentalStatus.Rejected || sonraki == RentalStatus.Approved) && gerekceMetni.Length == 0)
                     throw new InvalidOperationException("İşlemin gerekçesini yazın.");
                 if (sonraki == RentalStatus.Cancelled && (bekleyen || onaylanan)) { }
-                else if (uye.IsAdmin && sonraki == RentalStatus.Rejected && bekleyen) { }
-                else if (uye.IsAdmin && sonraki == RentalStatus.Approved && bekleyen && kiralama.End > DateTime.Today) { }
-                else if (uye.IsAdmin && sonraki == RentalStatus.Active && onaylanan)
+                else if (gorevli && sonraki == RentalStatus.Rejected && bekleyen) { }
+                else if (gorevli && sonraki == RentalStatus.Approved && bekleyen && kiralama.End > DateTime.Today) { }
+                else if (gorevli && sonraki == RentalStatus.Active && onaylanan)
                 {
                     if (DateTime.Today < kiralama.Start || DateTime.Today >= kiralama.End)
                         throw new InvalidOperationException("Teslim, planlanan alış ve iade tarihleri arasında yapılabilir.");
@@ -303,7 +347,7 @@ namespace arackiralamaotomasyonu
                     yazici.InsertInspection(kiralama.Id, islemYapan, false, ValidateInspection(kontrolKaydi));
                     kiralama.PickedUpAt = DateTime.Now;
                 }
-                else if (uye.IsAdmin && sonraki == RentalStatus.Returned && aktif)
+                else if (gorevli && sonraki == RentalStatus.Returned && aktif)
                 {
                     ValidateInspection(kontrolKaydi);
                     var onceki = yazici.ReadInspections(kiralama.Id).FirstOrDefault(i => !i.Returning);
@@ -328,7 +372,11 @@ namespace arackiralamaotomasyonu
             return veri.Offices.Where(ofis => ofis.Active).ToList();
         });
 
-        internal void SaveOffice(Guid islemYapan, Office ofis)
+        /// <summary>
+        /// Ofisi ekler veya günceller. Yeni ofis için personel hesabı da açılır; bu durumda yöneticiye gösterilecek
+        /// bilgi metni döner, aksi hâlde null.
+        /// </summary>
+        internal string SaveOffice(Guid islemYapan, Office ofis)
         {
             ofis.Name = (ofis.Name ?? "").Trim();
             ofis.Address = (ofis.Address ?? "").Trim();
@@ -339,17 +387,36 @@ namespace arackiralamaotomasyonu
             if (ofis.Address.Length > 240 || ofis.Phone.Length > 40 || ofis.Hours.Length > 100)
                 throw new InvalidOperationException("Adres, telefon veya çalışma saatleri alanı çok uzun.");
 
-            veritabani.Write((veri, yazici) =>
+            return veritabani.Write((veri, yazici) =>
             {
                 RequireMember(veri, islemYapan, yonetici: true);
-                if (veri.Offices.Any(o => o.Id != ofis.Id &&
-                    string.Compare(o.Name, ofis.Name, true, FormTools.Turkish) == 0))
-                    throw new InvalidOperationException("Bu ada sahip bir ofis zaten var.");
                 var eskiOfis = veri.Offices.SingleOrDefault(o => o.Id == ofis.Id);
                 if (ofis.Id != 0 && (eskiOfis == null || !eskiOfis.Active))
                     throw new InvalidOperationException("Aktif ofis bulunamadı.");
-                yazici.SaveOffice(ofis, eskiOfis?.Name);
-                return true;
+                var ayniAdli = veri.Offices.FirstOrDefault(o => o.Id != ofis.Id &&
+                    string.Compare(o.Name, ofis.Name, true, FormTools.Turkish) == 0);
+                if (ayniAdli != null)
+                {
+                    if (ayniAdli.Active) throw new InvalidOperationException("Bu ada sahip bir ofis zaten var.");
+                    if (ofis.Id != 0)
+                        throw new InvalidOperationException("Bu ad daha önce kaldırılan bir ofise ait. O ofisi geri açmak için aynı adla yeni ofis ekleyin.");
+                    // Kaldırılan ofisin adıyla yeni ofis eklenirse eski kayıt yeni bilgilerle yeniden açılır.
+                    ofis.Id = ayniAdli.Id;
+                    eskiOfis = ayniAdli;
+                }
+                ofis.Id = yazici.SaveOffice(ofis, eskiOfis?.Name);
+                ofis.Active = true;
+
+                // Her ofisin bir personel hesabı olur: yeni ofiste açılır, geri açılan ofiste askıdan çıkar.
+                var personel = veri.Members.FirstOrDefault(m => m.IsStaff && m.OfficeId == ofis.Id);
+                if (personel == null)
+                {
+                    var hesap = CreateStaffAccount(veri, yazici, ofis, demo: false);
+                    return "Bu ofis için personel hesabı açıldı: " + hesap.Email +
+                        "\r\nGiriş için Üyeler ekranından bu hesaba sıfırlama kodu üretin.";
+                }
+                if (personel.Disabled && ayniAdli != null) yazici.SetMemberDisabled(personel.Id, false);
+                return null;
             });
         }
 
@@ -365,6 +432,9 @@ namespace arackiralamaotomasyonu
                 if (veri.Rentals.Any(kiralama => kiralama.Branch == ofis.Name && BlocksDates(kiralama.Status)))
                     throw new InvalidOperationException("Ofisi kaldırmadan önce açık kiralamalarını kapatın.");
                 yazici.DeactivateOffice(ofis.Id);
+                // Kaldırılan ofisin personeli giriş yapamaz; ofis aynı adla yeniden eklenince hesap geri açılır.
+                foreach (var personel in veri.Members.Where(m => m.IsStaff && m.OfficeId == ofis.Id && !m.Disabled))
+                    yazici.SetMemberDisabled(personel.Id, true);
                 return true;
             });
         }
@@ -385,7 +455,27 @@ namespace arackiralamaotomasyonu
             bakimNotu = TrimNote(bakimNotu);
             veritabani.Write((veri, yazici) =>
             {
-                RequireMember(veri, islemYapan, yonetici: true);
+                var uye = RequireMember(veri, islemYapan);
+                if (uye.IsStaff)
+                {
+                    // Personel yalnız kendi ofisindeki aracın durumunu (müsait / bakımda) değiştirir ve bakım notu yazar.
+                    // Diğer bütün alanlar kayıttaki hâliyle korunur.
+                    var kayit = veri.Vehicles.FirstOrDefault(v => v.Id == aracKaydi.Id);
+                    if (kayit == null || kayit.Branch != StaffOffice(veri, uye) || kayit.Status == FleetStatus.Archived)
+                        throw new InvalidOperationException("Yalnız kendi ofisinizdeki araçların durumunu değiştirebilirsiniz.");
+                    if (aracKaydi.Status == FleetStatus.Archived)
+                        throw new InvalidOperationException("Aracı arşive yalnız yönetici alabilir.");
+                    var durum = aracKaydi.Status;
+                    aracKaydi = new Vehicle
+                    {
+                        Id = kayit.Id, Name = kayit.Name, Plate = kayit.Plate, Category = kayit.Category, Transmission = kayit.Transmission,
+                        Fuel = kayit.Fuel, Branch = kayit.Branch, Seats = kayit.Seats, DailyRate = kayit.DailyRate, Photo = kayit.Photo,
+                        MonthlyRate1To2 = kayit.MonthlyRate1To2, MonthlyRate3To4 = kayit.MonthlyRate3To4, MonthlyRate5To6 = kayit.MonthlyRate5To6,
+                        Status = durum
+                    };
+                    gorseliDegistir = false;
+                }
+                else if (!uye.IsAdmin) throw new InvalidOperationException("Bu işlem için geçerli bir oturum gerekli.");
                 if (!veri.Offices.Any(o => o.Active && o.Name == aracKaydi.Branch))
                     throw new InvalidOperationException("Geçerli bir ofis seçin. Ofis adı değiştiyse araç düzenleme ekranını yeniden açın.");
                 string plaka = aracKaydi.Plate.Replace(" ", "");
@@ -430,7 +520,92 @@ namespace arackiralamaotomasyonu
         {
             var uye = veri.Members.FirstOrDefault(m => m.Id == islemYapan && !m.Disabled);
             if (uye == null || (yonetici && !uye.IsAdmin)) throw new InvalidOperationException("Bu işlem için geçerli bir oturum gerekli.");
+            if (uye.IsStaff && StaffOffice(veri, uye) == null) throw new InvalidOperationException("Bağlı olduğunuz ofis artık aktif değil.");
             return uye;
+        }
+
+        /// <summary>Personelin bağlı olduğu aktif ofisin adı; ofis kaldırılmışsa null.</summary>
+        private static string StaffOffice(RentalData veri, Member uye)
+            => uye.IsStaff ? veri.Offices.FirstOrDefault(o => o.Id == uye.OfficeId && o.Active)?.Name : null;
+
+        /// <summary>Aracın bulunduğu ofisin personeli veya yönetici mi? Araç ofis adına bağlıdır; ofis adı değişince araç da güncellenir.</summary>
+        private static bool CanManageVehicle(RentalData veri, Member uye, Guid aracKimligi)
+        {
+            if (uye.IsAdmin) return true;
+            if (!uye.IsStaff) return false;
+            var arac = veri.Vehicles.FirstOrDefault(v => v.Id == aracKimligi);
+            return arac != null && arac.Branch == StaffOffice(veri, uye);
+        }
+
+        private static bool CanManageRental(RentalData veri, Member uye, Rental kiralama)
+            => CanManageVehicle(veri, uye, kiralama.VehicleId);
+
+        /// <summary>Ekranlarda gereken alanlarla sınırlı üye kopyası (parola özeti, sıfırlama bilgileri taşınmaz).</summary>
+        private static Member PublicCopy(Member uye) => new Member
+        {
+            Id = uye.Id, Name = uye.Name, Email = uye.Email, Phone = uye.Phone, Role = uye.Role, Disabled = uye.Disabled
+        };
+
+        private static bool IsDemoEmail(string epostaAdresi)
+            => SameEmail(DemoAdmin, epostaAdresi) || SameEmail(DemoMember, epostaAdresi) || SameEmail(DemoStaff, epostaAdresi);
+
+        /// <summary>Açılışta, personel hesabı olmayan her aktif ofise bir hesap açar (ör. sürüm 11'e geçişte veya yeni kurulumda).</summary>
+        private void EnsureStaffAccounts()
+        {
+            bool eksikVar = veritabani.Read(veri => veri.Offices.Any(o => o.Active && !veri.Members.Any(m => m.IsStaff && m.OfficeId == o.Id)));
+            if (!eksikVar) return;
+            veritabani.Write((veri, yazici) =>
+            {
+                foreach (var ofis in veri.Offices.Where(o => o.Active).ToList())
+                {
+                    if (veri.Members.Any(m => m.IsStaff && m.OfficeId == ofis.Id)) continue;
+                    bool demo = DemoEnabled && ofis.Name == Branches[0] && !veri.Members.Any(m => SameEmail(m.Email, DemoStaff));
+                    CreateStaffAccount(veri, yazici, ofis, demo);
+                }
+                return true;
+            });
+        }
+
+        /// <summary>
+        /// Ofise personel hesabı açar. Demo hesap sabit parolayla, diğerleri rastgele parolayla açılır;
+        /// yönetici bu hesaplara Üyeler ekranından sıfırlama kodu üreterek giriş verir.
+        /// </summary>
+        private static Member CreateStaffAccount(RentalData veri, PostgresDatabase.Writer yazici, Office ofis, bool demo)
+        {
+            string eposta = demo ? DemoStaff : StaffEmail(veri, ofis);
+            string parola = demo ? StaffPassword : RandomPassword();
+            var hesap = MakeMember("Personel · " + ofis.Name, eposta, ofis.Phone ?? "", new DateTime(1990, 1, 1), new DateTime(2010, 1, 1),
+                parola, MemberRole.Staff);
+            hesap.OfficeId = ofis.Id;
+            yazici.InsertMember(hesap);
+            veri.Members.Add(hesap);
+            return hesap;
+        }
+
+        private static string StaffEmail(RentalData veri, Office ofis)
+        {
+            // "İstanbul · Havalimanı" → personel.havalimani@driveflow.local
+            string ad = ofis.Name.Contains("·") ? ofis.Name.Substring(ofis.Name.LastIndexOf('·') + 1) : ofis.Name;
+            var harfler = new System.Text.StringBuilder();
+            foreach (char c in ad.Trim().ToLower(FormTools.Turkish))
+            {
+                int sira = "çğıöşüâîû".IndexOf(c);
+                char karsilik = sira >= 0 ? "cgiosuaiu"[sira] : c;
+                if ((karsilik >= 'a' && karsilik <= 'z') || char.IsDigit(karsilik)) harfler.Append(karsilik);
+                else if (harfler.Length > 0 && harfler[harfler.Length - 1] != '-') harfler.Append('-');
+            }
+            string kok = harfler.ToString().Trim('-');
+            if (kok.Length == 0) kok = "ofis-" + ofis.Id;
+            string eposta = "personel." + kok + "@driveflow.local";
+            if (veri.Members.Any(m => SameEmail(m.Email, eposta))) eposta = "personel." + kok + "-" + ofis.Id + "@driveflow.local";
+            return eposta;
+        }
+
+        private static string RandomPassword()
+        {
+            var baytlar = new byte[24];
+            using (var uretec = RandomNumberGenerator.Create()) uretec.GetBytes(baytlar);
+            return Convert.ToBase64String(baytlar) + "Aa1!";
         }
 
         private static bool SameEmail(string kaydedilen, string girdi) => string.Equals(kaydedilen, girdi.Trim(), StringComparison.OrdinalIgnoreCase);
@@ -447,14 +622,14 @@ namespace arackiralamaotomasyonu
             }
         }
 
-        private static Member MakeMember(string ad, string epostaAdresi, string telefonNo, DateTime dogum, DateTime ehliyet, string parola, bool yonetici)
+        private static Member MakeMember(string ad, string epostaAdresi, string telefonNo, DateTime dogum, DateTime ehliyet, string parola, MemberRole rol)
         {
             byte[] tuz = new byte[24];
             using (var rastgeleUretec = RandomNumberGenerator.Create()) rastgeleUretec.GetBytes(tuz);
             return new Member
             {
                 Id = Guid.NewGuid(), Name = ad, Email = epostaAdresi, Phone = telefonNo, BirthDate = dogum, LicenseDate = ehliyet,
-                Salt = Convert.ToBase64String(tuz), PasswordHash = Convert.ToBase64String(Derive(parola, tuz)), IsAdmin = yonetici
+                Salt = Convert.ToBase64String(tuz), PasswordHash = Convert.ToBase64String(Derive(parola, tuz)), Role = rol
             };
         }
 
@@ -475,8 +650,8 @@ namespace arackiralamaotomasyonu
         private static RentalData Seed()
         {
             var veri = new RentalData();
-            veri.Members.Add(MakeMember("DriveFlow Yönetimi", DemoAdmin, "", new DateTime(1988, 4, 12), new DateTime(2008, 5, 1), AdminPassword, true));
-            veri.Members.Add(MakeMember("Deniz Kaya", DemoMember, "0555 010 2026", new DateTime(1996, 9, 18), new DateTime(2015, 3, 10), MemberPassword, false));
+            veri.Members.Add(MakeMember("DriveFlow Yönetimi", DemoAdmin, "", new DateTime(1988, 4, 12), new DateTime(2008, 5, 1), AdminPassword, MemberRole.Admin));
+            veri.Members.Add(MakeMember("Deniz Kaya", DemoMember, "0555 010 2026", new DateTime(1996, 9, 18), new DateTime(2015, 3, 10), MemberPassword, MemberRole.Customer));
             veri.Vehicles.AddRange(new[]
             {
                 SeedVehicle(0, "34 RT 120", 0, "Manuel", "Benzin", 0, 990),
@@ -492,7 +667,8 @@ namespace arackiralamaotomasyonu
 
         private static Vehicle SeedVehicle(int fotograf, string plaka, int sinif, string vites, string yakitTuru, int subeAdi, decimal ucret)
         {
-            return new Vehicle { Id = Guid.NewGuid(), Name = PhotoNames[fotograf], Plate = plaka, Category = Categories[sinif],
+            // Örnek veri ilk kurulumda model numarasıyla (0–5) yazılır; 010 sürümü bunu renk seçeneklerine dağıtır.
+            return new Vehicle { Id = Guid.NewGuid(), Name = ModelNames[fotograf], Plate = plaka, Category = Categories[sinif],
                 Transmission = vites, Fuel = yakitTuru, Branch = Branches[subeAdi], Seats = 5, DailyRate = ucret, Photo = fotograf };
         }
     }

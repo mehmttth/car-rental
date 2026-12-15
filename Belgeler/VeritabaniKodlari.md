@@ -10,6 +10,7 @@ Projede veritabanıyla ilgili bütün dosyalar. Şemanın açıklaması için bk
 | [Database/002_operations.sql](../arackiralamaotomasyonu/Database/002_operations.sql) | Ödeme/depozito sütunları, `arac_kontrolleri`, `kiralama_gecmisi`, `bakim_gecmisi` | Projede vardı |
 | [Database/003_profil.sql](../arackiralamaotomasyonu/Database/003_profil.sql) | Sürüm 3: `uyeler.profil_fotografi` sütunu ve 2 MB sınırı | Ben yazdım |
 | [Database/004_eposta.sql](../arackiralamaotomasyonu/Database/004_eposta.sql) | Sürüm 4: demo ve örnek üye e-postalarını gmail / hotmail / outlook adreslerine taşır | Ben yazdım |
+| [Database/011_roller.sql](../arackiralamaotomasyonu/Database/011_roller.sql) | Sürüm 11: `uyeler.yonetici` yerine `rol` (musteri / personel / yonetici) ve personelin `ofis_id`'si; her ofise tek personel | Ben yazdım |
 | [PostgresDatabase.cs](../arackiralamaotomasyonu/PostgresDatabase.cs) | Bağlantı, ilk kurulum, okuma/yazma, kısıt hatalarını Türkçe mesaja çevirme | Projede vardı; otomatik kurulum çağrısını ve sürüm 3 adımını ben ekledim |
 | [PostgresOperations.cs](../arackiralamaotomasyonu/PostgresOperations.cs) | Giriş kilidi, parola, fotoğraf, tutanak, ödeme ve geçmiş sorguları | Projede vardı |
 | [YerelPostgresKurulumu.cs](../arackiralamaotomasyonu/YerelPostgresKurulumu.cs) | Ayar yoksa yerel PostgreSQL kümesini (127.0.0.1:55432) kurar | Ben yazdım |

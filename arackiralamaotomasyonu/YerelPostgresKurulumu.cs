@@ -11,11 +11,14 @@ namespace arackiralamaotomasyonu
     /// <summary>
     /// Bağlantı ayarı yoksa bilgisayardaki PostgreSQL kurulumunu kullanarak uygulamaya özel
     /// yerel bir veritabanı kümesi oluşturur (127.0.0.1:55432, veritabanı driveflow).
+    /// İki rol açılır: driveflow_owner şemanın sahibidir ve yalnız kurulum/güncellemede kullanılır;
+    /// driveflow_app uygulamanın günlük bağlantısıdır ve yalnız okuyup yazabilir.
     /// Database\kurulum.ps1 betiği de aynı işi yapar.
     /// </summary>
     internal static class YerelPostgresKurulumu
     {
         private const int Port = 55432;
+        internal const string SahipRolu = "driveflow_owner";
 
         internal static bool Calistir(string klasor)
         {
@@ -33,6 +36,7 @@ namespace arackiralamaotomasyonu
 
             string yoneticiParola = RastgeleParola();
             string uygulamaParola = RastgeleParola();
+            string sahipParola = RastgeleParola();
             File.WriteAllText(parolaDosyasi, yoneticiParola);
             try
             {
@@ -50,17 +54,69 @@ namespace arackiralamaotomasyonu
                 baglanti.Open();
                 foreach (string sql in new[]
                 {
+                    "CREATE ROLE " + SahipRolu + " LOGIN PASSWORD '" + sahipParola + "'",
                     "CREATE ROLE driveflow_app LOGIN PASSWORD '" + uygulamaParola + "'",
-                    "CREATE DATABASE driveflow OWNER driveflow_app ENCODING 'UTF8'"
+                    "CREATE DATABASE driveflow OWNER " + SahipRolu + " ENCODING 'UTF8'",
+                    "REVOKE ALL ON DATABASE driveflow FROM PUBLIC",
+                    "GRANT CONNECT ON DATABASE driveflow TO driveflow_app"
                 })
                     using (var komut = new NpgsqlCommand(sql, baglanti)) komut.ExecuteNonQuery();
             }
 
             string uygulamaBaglantisi = "Host=127.0.0.1;Port=" + Port + ";Database=driveflow;Username=driveflow_app;Password=" + uygulamaParola;
+            string sahipBaglantisi = "Host=127.0.0.1;Port=" + Port + ";Database=driveflow;Username=" + SahipRolu + ";Password=" + sahipParola;
             File.WriteAllText(Path.Combine(klasor, "postgresql-admin.dpapi"), Koru(yoneticiParola));
+            File.WriteAllText(Path.Combine(klasor, "postgresql-owner.dpapi"), Koru(sahipBaglantisi));
             File.WriteAllLines(Path.Combine(klasor, "postgresql-server.txt"), new[] { pgCtl, veriKlasoru });
             File.WriteAllText(Path.Combine(klasor, "postgresql.dpapi"), Koru(uygulamaBaglantisi));
             return true;
+        }
+
+        /// <summary>
+        /// Sürüm 11 öncesi yerel kurulumlarda veritabanının sahibi uygulama rolüdür. Bu adım, kümenin süper kullanıcısıyla
+        /// bağlanıp driveflow_owner rolünü açar ve veritabanındaki bütün nesnelerin sahipliğini ona devreder.
+        /// Uygulama rolünün okuma/yazma yetkileri uygulama açılırken (şema güncellemesinden sonra) verilir.
+        /// Süper kullanıcı parolası yoksa (dış sunucu vb.) veya işlem başarısız olursa kurulum tek rolle çalışmaya devam eder.
+        /// </summary>
+        internal static void SahipRolunuAyir(string klasor, string uygulamaBaglantisi)
+        {
+            string yoneticiDosyasi = Path.Combine(klasor, "postgresql-admin.dpapi");
+            if (!File.Exists(yoneticiDosyasi)) return;
+            try
+            {
+                string yoneticiParola = Encoding.UTF8.GetString(ProtectedData.Unprotect(
+                    Convert.FromBase64String(File.ReadAllText(yoneticiDosyasi).Trim()), null, DataProtectionScope.CurrentUser));
+                var uygulama = new NpgsqlConnectionStringBuilder(uygulamaBaglantisi);
+                if (string.IsNullOrEmpty(uygulama.Username) || uygulama.Username == SahipRolu) return;
+                string sahipParola = RastgeleParola();
+                var yonetici = new NpgsqlConnectionStringBuilder(uygulamaBaglantisi) { Username = "postgres", Password = yoneticiParola };
+                string uygulamaRolu = "\"" + uygulama.Username.Replace("\"", "\"\"") + "\"";
+                string veritabani = "\"" + uygulama.Database.Replace("\"", "\"\"") + "\"";
+                using (var baglanti = new NpgsqlConnection(yonetici.ConnectionString))
+                {
+                    baglanti.Open();
+                    using (var islem = baglanti.BeginTransaction())
+                    {
+                        foreach (string sql in new[]
+                        {
+                            "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '" + SahipRolu + "') THEN CREATE ROLE " +
+                                SahipRolu + " LOGIN; END IF; END $$",
+                            "ALTER ROLE " + SahipRolu + " LOGIN PASSWORD '" + sahipParola + "'",
+                            "REASSIGN OWNED BY " + uygulamaRolu + " TO " + SahipRolu,
+                            "REVOKE ALL ON DATABASE " + veritabani + " FROM PUBLIC",
+                            "GRANT CONNECT ON DATABASE " + veritabani + " TO " + uygulamaRolu
+                        })
+                            using (var komut = new NpgsqlCommand(sql, baglanti, islem)) komut.ExecuteNonQuery();
+                        islem.Commit();
+                    }
+                }
+                var sahip = new NpgsqlConnectionStringBuilder(uygulamaBaglantisi) { Username = SahipRolu, Password = sahipParola };
+                File.WriteAllText(Path.Combine(klasor, "postgresql-owner.dpapi"), Koru(sahip.ConnectionString));
+            }
+            catch (Exception hata) when (hata is NpgsqlException || hata is CryptographicException || hata is IOException || hata is FormatException)
+            {
+                // Tek rolle devam edilir; bir sonraki açılışta yeniden denenir.
+            }
         }
 
         private static void YarimKurulumuTemizle(string pgCtl, string veriKlasoru, string parolaDosyasi)

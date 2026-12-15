@@ -10,12 +10,14 @@ Bu bilgisayarda uygulama, ilk açılışta PostgreSQL 18 ile kendine ait bir ver
 | --- | --- |
 | Sunucu | `127.0.0.1:55432` (yalnızca bu bilgisayar) |
 | Veritabanı / şema | `driveflow` / `driveflow` |
-| Uygulama rolü | `driveflow_app` (rastgele parolalı, veritabanının sahibi) |
+| Şema sahibi | `driveflow_owner`: tabloları kurar ve sürüm güncellemelerini yapar. Uygulama bu rolü yalnız açılışta kullanır. |
+| Uygulama rolü | `driveflow_app`: günlük bağlantı. Yalnız okur, ekler ve günceller; tablo oluşturamaz, kayıt silemez, sürüm tablosuna yazamaz. |
 | Veri klasörü | `%LOCALAPPDATA%\DriveFlow\pgdata` |
 | Kodlama | UTF8 |
-| Bağlantı bilgisi | `%LOCALAPPDATA%\DriveFlow\postgresql.dpapi` (Windows hesabına bağlı şifreli) |
+| Bağlantı bilgisi | `%LOCALAPPDATA%\DriveFlow\postgresql.dpapi` (uygulama rolü) ve `postgresql-owner.dpapi` (şema sahibi); ikisi de Windows hesabına bağlı şifreli |
 
 - Sunucu kapalıysa uygulama açılırken kendisi başlatır.
+- Sürüm 11 öncesi kurulumlarda veritabanının sahibi `driveflow_app` idi. Uygulama ilk açılışta `driveflow_owner` rolünü açar ve sahipliği ona devreder (`YerelPostgresKurulumu.SahipRolunuAyir`).
 - Kurulumu yapan kod `YerelPostgresKurulumu.cs` dosyasında. Aynı işi `Database\kurulum.ps1` betiği de yapar; `-Sifirla` anahtarı veritabanını silip baştan kurar.
 - İlk kurulumda rastgele örnek veri eklenir. Bir örnek kurulumda tablolardaki kayıt sayıları şöyleydi: **10 üye, 18 araç, 186 kiralama**. Kiralamaların çoğu iade edilmiş, bir kısmı aktif, bekleyen veya iptal durumunda.
 
@@ -45,7 +47,8 @@ erDiagram
         date dogum_tarihi
         date ehliyet_tarihi
         text parola_ozeti
-        boolean yonetici
+        text rol
+        bigint ofis_id FK
         boolean askida
     }
     araclar {
@@ -100,13 +103,13 @@ Diyagramda yalnızca önemli sütunlar var; tamamı `Database/*.sql` dosyaların
 
 | Tablo | İçerik | Önemli kurallar |
 | --- | --- | --- |
-| `uyeler` | Üye ve yönetici hesapları | E-posta büyük/küçük harften bağımsız tekil. Parola PBKDF2-SHA256 (600.000 tur) ile özetlenir. 5 hatalı girişte 15 dk kilit. |
+| `uyeler` | Müşteri, personel ve yönetici hesapları | E-posta büyük/küçük harften bağımsız tekil. Parola PBKDF2-SHA256 (600.000 tur) ile özetlenir. 5 hatalı girişte 15 dk kilit. `rol` yalnız `musteri`, `personel` veya `yonetici` olabilir. Personelin `ofis_id`'si dolu olmak zorunda, diğerlerinde boş; her ofisin tek personel hesabı olur (`uyeler_ofis_personeli_tekil`). |
 | `araclar` | Filo | Plaka boşluktan bağımsız tekil. Koltuk 2–9, ücret > 0, fotoğraf en fazla 2 MB. |
 | `kiralamalar` | Talepler ve sözleşmeler | Süre 1–60 gün. Aynı araçta tarihleri çakışan açık kiralama olamaz (aşağıda). |
 | `arac_kontrolleri` | Teslim ve iade tutanakları | Her kiralamada en fazla bir teslim, bir iade. Kilometre, yakıt %, hasar. |
 | `kiralama_gecmisi` | Kiralamadaki her işlem | Onay, ret ve iptalde gerekçe zorunlu. |
 | `bakim_gecmisi` | Araç durum değişiklikleri | Kim, ne zaman, hangi gerekçeyle. |
-| `kurulum` | Uygulanan şema sürümleri | Sürüm 1–4 birer kez uygulanır. |
+| `kurulum` | Uygulanan şema sürümleri | Sürüm 1–11 birer kez uygulanır. Uygulama rolü bu tabloyu yalnız okuyabilir. |
 
 ## Durum kodları
 
@@ -140,5 +143,7 @@ Uygulama herhangi bir PostgreSQL 13+ sunucusunda (yerel, uzak veya bulut) çalı
 3. Visual Studio'yu yeniden açıp **F5**'e basın. İlk bağlantıda şema kurulur; veritabanı boşsa örnek veriler eklenir.
 
 Değişken tanımlıyken yerel 55432 sunucusu kullanılmaz.
+
+İsteğe bağlı: şema güncellemelerini ayrı bir sahip rolüyle yapmak için `DRIVEFLOW_PG_OWNER_CONNECTION` değişkenine sahip rolün bağlantı metnini yazın. Uygulama güncellemeleri bu rolle yapar ve `driveflow_app` rolüne yalnız okuma, ekleme ve güncelleme yetkisi verir. Tanımlı değilse her şey `DRIVEFLOW_PG_CONNECTION` rolüyle yapılır.
 
 SQL Server, MySQL veya SQLite ile **çalışmaz**. Kod PostgreSQL'e özgü özellikler kullanır: `EXCLUDE` kısıtı ve `btree_gist`, kısmi tekil dizin, `pg_advisory_xact_lock` ve Npgsql bağlantı kitaplığı.

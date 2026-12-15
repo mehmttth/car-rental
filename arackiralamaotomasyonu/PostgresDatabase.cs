@@ -15,10 +15,17 @@ namespace arackiralamaotomasyonu
     {
         private const long WriteLock = 721113061882614L;
         private readonly string baglantiMetni;
+        /// <summary>
+        /// Şemanın sahibi rolün bağlantısı (driveflow_owner). Yalnız kurulum ve şema güncellemelerinde kullanılır;
+        /// uygulama günlük işlerini yalnız okuma/yazma yetkisi olan rolle (driveflow_app) yapar.
+        /// Ayarlanmamışsa (eski kurulum veya dış sunucu) güncellemeler uygulama bağlantısıyla yapılır.
+        /// </summary>
+        private string sahipBaglantisi;
 
-        internal PostgresDatabase(string baglantiMetni)
+        internal PostgresDatabase(string baglantiMetni, string sahipBaglantisi = null)
         {
             this.baglantiMetni = baglantiMetni;
+            this.sahipBaglantisi = string.IsNullOrWhiteSpace(sahipBaglantisi) ? null : sahipBaglantisi;
         }
 
         internal static string LocalSettingsFolder => Path.Combine(
@@ -27,7 +34,8 @@ namespace arackiralamaotomasyonu
         internal static PostgresDatabase OpenConfigured()
         {
             string disBaglanti = Environment.GetEnvironmentVariable("DRIVEFLOW_PG_CONNECTION");
-            if (!string.IsNullOrWhiteSpace(disBaglanti)) return new PostgresDatabase(disBaglanti);
+            if (!string.IsNullOrWhiteSpace(disBaglanti))
+                return new PostgresDatabase(disBaglanti, Environment.GetEnvironmentVariable("DRIVEFLOW_PG_OWNER_CONNECTION"));
 
             string ayarlar = Path.Combine(LocalSettingsFolder, "postgresql.dpapi");
             if (!File.Exists(ayarlar) && !YerelPostgresKurulumu.Calistir(LocalSettingsFolder))
@@ -38,6 +46,14 @@ namespace arackiralamaotomasyonu
             var veritabani = new PostgresDatabase(baglantiBilgisi);
             string yerelSunucu = Path.Combine(LocalSettingsFolder, "postgresql-server.txt");
             if (File.Exists(yerelSunucu)) veritabani.StartLocalServerIfNeeded(File.ReadAllLines(yerelSunucu));
+
+            // Şema sahibi ayrı bir role taşınır (sürüm 11 öncesi yerel kurulumlarda bir kez çalışır).
+            string sahipDosyasi = Path.Combine(LocalSettingsFolder, "postgresql-owner.dpapi");
+            if (!File.Exists(sahipDosyasi) && File.Exists(yerelSunucu))
+                YerelPostgresKurulumu.SahipRolunuAyir(LocalSettingsFolder, baglantiBilgisi);
+            if (File.Exists(sahipDosyasi))
+                veritabani.sahipBaglantisi = Encoding.UTF8.GetString(ProtectedData.Unprotect(
+                    Convert.FromBase64String(File.ReadAllText(sahipDosyasi).Trim()), null, DataProtectionScope.CurrentUser));
             return veritabani;
         }
 
@@ -67,16 +83,16 @@ namespace arackiralamaotomasyonu
             using (var baglanti = Open()) { }
         }
 
-        private NpgsqlConnection Open()
+        private NpgsqlConnection Open(bool sahipOlarak = false)
         {
-            var baglanti = new NpgsqlConnection(baglantiMetni);
+            var baglanti = new NpgsqlConnection(sahipOlarak && sahipBaglantisi != null ? sahipBaglantisi : baglantiMetni);
             try { baglanti.Open(); return baglanti; }
             catch { baglanti.Dispose(); throw; }
         }
 
         internal void Initialize(Func<RentalData> ilkVeri, string xmlYolu)
         {
-            using (var baglanti = Open())
+            using (var baglanti = Open(sahipOlarak: true))
             using (var islemBlogu = baglanti.BeginTransaction())
             {
                 LockWrites(baglanti, islemBlogu);
@@ -90,7 +106,7 @@ namespace arackiralamaotomasyonu
                     {
                         var veri = ilkVeri();
                         var yazici = new Writer(baglanti, islemBlogu);
-                        foreach (var uye in veri.Members) yazici.InsertMember(uye);
+                        foreach (var uye in veri.Members) yazici.InsertMember(uye, ilkSema: true);
                         foreach (var aracKaydi in veri.Vehicles) yazici.SaveVehicle(aracKaydi, true);
                         foreach (var kiralama in veri.Rentals) yazici.InsertRental(kiralama);
                         RecordVersion(baglanti, islemBlogu, 1, File.Exists(xmlYolu) ? "xml" : "ornek");
@@ -160,8 +176,49 @@ namespace arackiralamaotomasyonu
                         RecordVersion(baglanti, islemBlogu, 9, "uygulama");
                     }
                 }
+                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM driveflow.kurulum WHERE surum = 10", baglanti, islemBlogu))
+                {
+                    if (kontrol.ExecuteScalar() == null)
+                    {
+                        RunSchema(baglanti, islemBlogu, "DriveFlow.PostgreSql.VehiclePhotos");
+                        RecordVersion(baglanti, islemBlogu, 10, "uygulama");
+                    }
+                }
+                using (var kontrol = new NpgsqlCommand("SELECT 1 FROM driveflow.kurulum WHERE surum = 11", baglanti, islemBlogu))
+                {
+                    if (kontrol.ExecuteScalar() == null)
+                    {
+                        RunSchema(baglanti, islemBlogu, "DriveFlow.PostgreSql.Roles");
+                        RecordVersion(baglanti, islemBlogu, 11, "uygulama");
+                    }
+                }
+                GrantApplicationRole(baglanti, islemBlogu);
                 islemBlogu.Commit();
             }
+        }
+
+        /// <summary>
+        /// Uygulama rolüne yalnız okuma, ekleme ve güncelleme yetkisi verir (silme, tablo oluşturma veya değiştirme yok).
+        /// Her açılışta tekrarlanır ki yeni sürümlerin tabloları da kapsansın. Tek rol kullanılıyorsa bir şey yapmaz.
+        /// </summary>
+        private void GrantApplicationRole(NpgsqlConnection baglanti, NpgsqlTransaction islemBlogu)
+        {
+            if (sahipBaglantisi == null) return;
+            var uygulama = new NpgsqlConnectionStringBuilder(baglantiMetni);
+            var sahip = new NpgsqlConnectionStringBuilder(sahipBaglantisi);
+            if (string.Equals(uygulama.Username, sahip.Username, StringComparison.Ordinal)) return;
+            string rol = "\"" + uygulama.Username.Replace("\"", "\"\"") + "\"";
+            string vt = "\"" + baglanti.Database.Replace("\"", "\"\"") + "\"";
+            foreach (string sql in new[]
+            {
+                "GRANT CONNECT ON DATABASE " + vt + " TO " + rol,
+                "GRANT USAGE ON SCHEMA driveflow TO " + rol,
+                "GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA driveflow TO " + rol,
+                "REVOKE INSERT, UPDATE ON driveflow.kurulum FROM " + rol,
+                "REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA driveflow FROM " + rol,
+                "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA driveflow TO " + rol
+            })
+                using (var komut = new NpgsqlCommand(sql, baglanti, islemBlogu)) komut.ExecuteNonQuery();
         }
 
         private static void RecordVersion(NpgsqlConnection baglanti, NpgsqlTransaction islemBlogu, int surum, string kaynak)
@@ -210,7 +267,7 @@ namespace arackiralamaotomasyonu
         {
             var veri = new RentalData();
             const string uyeler = @"SELECT id, ad_soyad, eposta, telefon, dogum_tarihi, ehliyet_tarihi,
-                parola_tuzu, parola_ozeti, yonetici, askida, hatali_giris, kilit_bitis, sifirlama_ozeti, sifirlama_bitis FROM driveflow.uyeler";
+                parola_tuzu, parola_ozeti, rol, askida, hatali_giris, kilit_bitis, sifirlama_ozeti, sifirlama_bitis, ofis_id FROM driveflow.uyeler";
             using (var komut = new NpgsqlCommand(uyeler, baglanti, islemBlogu))
             using (var satir = komut.ExecuteReader())
                 while (satir.Read()) veri.Members.Add(ReadMember(satir));
@@ -266,11 +323,16 @@ namespace arackiralamaotomasyonu
             {
                 Id = satir.GetGuid(0), Name = satir.GetString(1), Email = satir.GetString(2), Phone = satir.GetString(3),
                 BirthDate = satir.GetDateTime(4), LicenseDate = satir.GetDateTime(5), Salt = satir.GetString(6),
-                PasswordHash = satir.GetString(7), IsAdmin = satir.GetBoolean(8), Disabled = satir.GetBoolean(9),
+                PasswordHash = satir.GetString(7), Role = RoleFromText(satir.GetString(8)), Disabled = satir.GetBoolean(9),
                 FailedLogins = satir.GetInt32(10), LockedUntil = ReadTime(satir, 11), ResetHash = satir.IsDBNull(12) ? null : satir.GetString(12),
-                ResetUntil = ReadTime(satir, 13)
+                ResetUntil = ReadTime(satir, 13), OfficeId = satir.IsDBNull(14) ? (long?)null : satir.GetInt64(14)
             };
         }
+
+        internal static string RoleText(MemberRole rol) => rol == MemberRole.Admin ? "yonetici" : rol == MemberRole.Staff ? "personel" : "musteri";
+
+        private static MemberRole RoleFromText(string rol)
+            => rol == "yonetici" ? MemberRole.Admin : rol == "personel" ? MemberRole.Staff : MemberRole.Customer;
 
         private static DateTime? ReadTime(NpgsqlDataReader satir, int sutun)
         {
@@ -288,11 +350,16 @@ namespace arackiralamaotomasyonu
                 this.islemBlogu = islemBlogu;
             }
 
-            internal void InsertMember(Member uye)
+            /// <param name="ilkSema">Sürüm 1 örnek verisi: o şemada rol yerine "yonetici" bayrağı vardır; sürüm 11 onu role çevirir.</param>
+            internal void InsertMember(Member uye, bool ilkSema = false)
             {
-                const string sql = @"INSERT INTO driveflow.uyeler (id, ad_soyad, eposta, eposta_anahtari, telefon,
-                    dogum_tarihi, ehliyet_tarihi, parola_tuzu, parola_ozeti, yonetici, askida)
-                    VALUES (@id, @ad, @eposta, @anahtar, @telefon, @dogum, @ehliyet, @tuz, @ozet, @yonetici, @askida)";
+                string sql = ilkSema
+                    ? @"INSERT INTO driveflow.uyeler (id, ad_soyad, eposta, eposta_anahtari, telefon,
+                        dogum_tarihi, ehliyet_tarihi, parola_tuzu, parola_ozeti, yonetici, askida)
+                        VALUES (@id, @ad, @eposta, @anahtar, @telefon, @dogum, @ehliyet, @tuz, @ozet, @yonetici, @askida)"
+                    : @"INSERT INTO driveflow.uyeler (id, ad_soyad, eposta, eposta_anahtari, telefon,
+                        dogum_tarihi, ehliyet_tarihi, parola_tuzu, parola_ozeti, rol, ofis_id, askida)
+                        VALUES (@id, @ad, @eposta, @anahtar, @telefon, @dogum, @ehliyet, @tuz, @ozet, @rol, @ofis, @askida)";
                 using (var komut = new NpgsqlCommand(sql, baglanti, islemBlogu))
                 {
                     komut.Parameters.AddWithValue("id", uye.Id);
@@ -304,7 +371,12 @@ namespace arackiralamaotomasyonu
                     komut.Parameters.AddWithValue("ehliyet", NpgsqlDbType.Date, uye.LicenseDate.Date);
                     komut.Parameters.AddWithValue("tuz", uye.Salt);
                     komut.Parameters.AddWithValue("ozet", uye.PasswordHash);
-                    komut.Parameters.AddWithValue("yonetici", uye.IsAdmin);
+                    if (ilkSema) komut.Parameters.AddWithValue("yonetici", uye.IsAdmin);
+                    else
+                    {
+                        komut.Parameters.AddWithValue("rol", RoleText(uye.Role));
+                        komut.Parameters.AddWithValue("ofis", NpgsqlDbType.Bigint, (object)uye.OfficeId ?? DBNull.Value);
+                    }
                     komut.Parameters.AddWithValue("askida", uye.Disabled);
                     Execute(komut);
                 }
@@ -405,6 +477,8 @@ namespace arackiralamaotomasyonu
                 { throw new InvalidOperationException("Bu plakaya sahip bir araç zaten kayıtlı."); }
                 catch (PostgresException hata) when (hata.ConstraintName == "uyeler_eposta_anahtari_key")
                 { throw new InvalidOperationException("Bu e-posta adresi zaten kayıtlı."); }
+                catch (PostgresException hata) when (hata.ConstraintName == "uyeler_ofis_personeli_tekil")
+                { throw new InvalidOperationException("Bu ofisin zaten bir personel hesabı var."); }
             }
         }
     }

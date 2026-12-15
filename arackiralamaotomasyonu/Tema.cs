@@ -105,6 +105,8 @@ namespace arackiralamaotomasyonu
                 if (cocuk is TextBox metin && metin.BorderStyle != BorderStyle.None &&
                     !(metin.Parent is YuvarlakPanel sarici && sarici.Controls.Count == 1))
                     MetinKutusunuSar(metin);
+                else if (cocuk is NumericUpDown sayi && sayi.BorderStyle != BorderStyle.None)
+                    SayiKutusunuSar(sayi);
                 else if (cocuk is ComboBox || cocuk is DateTimePicker)
                     TemaSecimKutusu.Bagla(cocuk);
                 else if (!(cocuk is YuvarlakPanel kutu && kutu.Controls.Count == 1 && kutu.Controls[0] is TextBox))
@@ -138,6 +140,28 @@ namespace arackiralamaotomasyonu
             }
             metin.TabIndex = 0;
             if (!metin.ReadOnly) GirdiOdagi(kutu, metin);
+        }
+
+        /// <summary>Sayı kutusunu metin kutularıyla aynı yuvarlak çerçeveye alır; artırma/azaltma okları korunur.</summary>
+        private static void SayiKutusunuSar(NumericUpDown sayi)
+        {
+            var ust = sayi.Parent;
+            int sira = ust.Controls.GetChildIndex(sayi);
+            var kutu = new YuvarlakPanel
+            {
+                Bounds = new Rectangle(sayi.Left, sayi.Top, sayi.Width, Math.Max(sayi.Height, 30)),
+                Anchor = sayi.Anchor, TabIndex = sayi.TabIndex, BackColor = Color.White,
+                KenarRengi = GirdiCizgisi, Yaricap = 8, Name = sayi.Name + "Kutu"
+            };
+            ust.Controls.Add(kutu);
+            ust.Controls.SetChildIndex(kutu, sira);
+            sayi.Parent = kutu;
+            sayi.BorderStyle = BorderStyle.None;
+            sayi.BackColor = Color.White;
+            sayi.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            sayi.Bounds = new Rectangle(8, Math.Max(1, (kutu.Height - sayi.Height) / 2), Math.Max(10, kutu.Width - 12), sayi.Height);
+            sayi.TabIndex = 0;
+            if (sayi.Enabled) GirdiOdagi(kutu, sayi);
         }
 
         /// <summary>Tabloları paletle uyumlu hale getirir: düz başlık, ince çizgiler, mavi seçim.</summary>

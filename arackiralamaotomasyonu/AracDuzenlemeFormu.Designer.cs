@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
@@ -402,7 +402,7 @@ namespace arackiralamaotomasyonu
                 Location = new Point(22, 626), Size = new Size(550, 23), Text = "Aylık paket tarifeleri",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold), ForeColor = Tema.Murekkep
             });
-            this.aylik1Etiket = new Label { Location = new Point(22, 653), Size = new Size(172, 21), Text = "1–2 ay · TL / ay" };
+            this.aylik1Etiket = new Label { Location = new Point(22, 653), Size = new Size(172, 21), Text = "1–2 ay · TL / ay", Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Tema.Murekkep };
             this.aylik1 = new NumericUpDown
             {
                 Location = new Point(22, 675), Size = new Size(172, 26), Maximum = RentalStore.MaxMonthlyRate,
@@ -410,7 +410,7 @@ namespace arackiralamaotomasyonu
             };
             this.Controls.Add(this.aylik1Etiket);
             this.Controls.Add(this.aylik1);
-            this.aylik3Etiket = new Label { Location = new Point(212, 653), Size = new Size(172, 21), Text = "3–4 ay · TL / ay" };
+            this.aylik3Etiket = new Label { Location = new Point(212, 653), Size = new Size(172, 21), Text = "3–4 ay · TL / ay", Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Tema.Murekkep };
             this.aylik3 = new NumericUpDown
             {
                 Location = new Point(212, 675), Size = new Size(172, 26), Maximum = RentalStore.MaxMonthlyRate,
@@ -418,7 +418,7 @@ namespace arackiralamaotomasyonu
             };
             this.Controls.Add(this.aylik3Etiket);
             this.Controls.Add(this.aylik3);
-            this.aylik5Etiket = new Label { Location = new Point(402, 653), Size = new Size(172, 21), Text = "5–6 ay · TL / ay" };
+            this.aylik5Etiket = new Label { Location = new Point(402, 653), Size = new Size(172, 21), Text = "5–6 ay · TL / ay", Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Tema.Murekkep };
             this.aylik5 = new NumericUpDown
             {
                 Location = new Point(402, 675), Size = new Size(172, 26), Maximum = RentalStore.MaxMonthlyRate,
@@ -439,7 +439,7 @@ namespace arackiralamaotomasyonu
             this.AutoScaleDimensions = new SizeF(96F, 96F);
             this.AutoScaleMode = AutoScaleMode.Dpi;
             this.AutoScroll = true;
-            this.AutoScrollMinSize = new Size(595, 812);
+            this.AutoScrollMinSize = new Size(0, 812);
             this.BackColor = Color.White;
             this.ClientSize = new Size(595, 812);
             this.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);

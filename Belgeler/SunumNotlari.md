@@ -18,12 +18,13 @@ Konuşma notu: DriveFlow, bir araç kiralama şirketinin günlük işlerini masa
 ## Slayt 2 — Roller ve Demo Hesapları
 
 - **Üye:** katalog, kiralama talebi, Kiralamalarım, tarih değiştirme/uzatma, profil ve parola
-- **Yönetici:** yönetim özeti, Kiralama Yönetimi, Filo Yönetimi, Üyeler, Raporlar
-- Giriş ekranında **Üye demosu** ve **Yönetici demosu** düğmeleri
-- Demo hesapları: `deniz.kaya@gmail.com` / `DriveFlowUye26!`, `driveflow.admin@outlook.com` / `DriveFlowAdmin26!`
+- **Personel:** her ofisin bir hesabı var; yalnız kendi ofisinin kiralamaları ve araç durumları (bakıma alma)
+- **Yönetici:** yönetim özeti, Kiralama Yönetimi, Filo Yönetimi, Üyeler, Raporlar, ofisler
+- Giriş ekranında **Üye**, **Personel** ve **Yönetici** demo düğmeleri
+- Demo hesapları: `deniz.kaya@gmail.com` / `DriveFlowUye26!`, `demo.personel@driveflow.local` / `DriveFlowPersonel26!`, `driveflow.admin@outlook.com` / `DriveFlowAdmin26!`
 - `DRIVEFLOW_DEMO=0` demo girişini kapatır; gerçek yönetici ortam değişkenleriyle bir kez oluşturulur
 
-Konuşma notu: Uygulamada iki rol var ve her rol yalnızca kendi menüsünü görüyor. Sunumda iki demo düğmesiyle roller arasında hızlıca geçeceğim. Demo hesaplarının parolası değiştirilemiyor, böylece demo her zaman çalışır durumda kalıyor.
+Konuşma notu: Uygulamada üç rol var ve her rol yalnızca kendi menüsünü görüyor. İş yükü yöneticide toplanmasın diye günlük teslim ve iade işlerini ofis personeli yapıyor; personel yalnız kendi ofisini görüyor. Sunumda demo düğmeleriyle roller arasında hızlıca geçeceğim. Demo hesaplarının parolası değiştirilemiyor, böylece demo her zaman çalışır durumda kalıyor.
 
 ---
 

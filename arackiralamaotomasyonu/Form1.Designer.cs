@@ -22,9 +22,6 @@ namespace arackiralamaotomasyonu
             this.gorselPanel = new arackiralamaotomasyonu.KapakPanel();
             this.markaSimgesi = new System.Windows.Forms.PictureBox();
             this.gorselBaslik = new System.Windows.Forms.Label();
-            this.gorselAciklama = new System.Windows.Forms.Label();
-            this.subeler = new System.Windows.Forms.Label();
-            this.sureEtiket = new System.Windows.Forms.Label();
             this.girisKarti = new arackiralamaotomasyonu.YuvarlakPanel();
             this.baslik = new System.Windows.Forms.Label();
             this.aciklama = new System.Windows.Forms.Label();
@@ -42,6 +39,7 @@ namespace arackiralamaotomasyonu
             this.demoEtiket = new System.Windows.Forms.Label();
             this.uyeDemoButton = new arackiralamaotomasyonu.YuvarlakDugme();
             this.adminDemoButton = new arackiralamaotomasyonu.YuvarlakDugme();
+            this.personelDemoButton = new arackiralamaotomasyonu.YuvarlakDugme();
             this.gorselPanel.SuspendLayout();
             this.girisKarti.SuspendLayout();
             this.epostaKutu.SuspendLayout();
@@ -54,9 +52,6 @@ namespace arackiralamaotomasyonu
             this.gorselPanel.BackgroundImage = global::arackiralamaotomasyonu.Properties.Resources.Hero;
             this.gorselPanel.Controls.Add(this.markaSimgesi);
             this.gorselPanel.Controls.Add(this.gorselBaslik);
-            this.gorselPanel.Controls.Add(this.gorselAciklama);
-            this.gorselPanel.Controls.Add(this.subeler);
-            this.gorselPanel.Controls.Add(this.sureEtiket);
             this.gorselPanel.Location = new System.Drawing.Point(0, 0);
             this.gorselPanel.Name = "gorselPanel";
             this.gorselPanel.Size = new System.Drawing.Size(560, 700);
@@ -72,8 +67,6 @@ namespace arackiralamaotomasyonu
             this.markaSimgesi.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.markaSimgesi.TabStop = false;
             //
-            //
-            //
             // gorselBaslik
             //
             this.gorselBaslik.BackColor = System.Drawing.Color.Transparent;
@@ -86,44 +79,6 @@ namespace arackiralamaotomasyonu
             this.gorselBaslik.Text = "Yolculuk burada\nbaşlar.";
             this.gorselBaslik.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.gorselBaslik.UseMnemonic = false;
-            //
-            // gorselAciklama
-            //
-            this.gorselAciklama.BackColor = System.Drawing.Color.Transparent;
-            this.gorselAciklama.Font = new System.Drawing.Font("Segoe UI", 12F);
-            this.gorselAciklama.ForeColor = System.Drawing.Color.FromArgb(211, 224, 242);
-            this.gorselAciklama.Location = new System.Drawing.Point(48, 260);
-            this.gorselAciklama.Name = "gorselAciklama";
-            this.gorselAciklama.Size = new System.Drawing.Size(440, 52);
-            this.gorselAciklama.TabIndex = 3;
-            this.gorselAciklama.Text = "Aracını seç, tarihlerini belirle ve kiralamanı tek ekrandan yönet.";
-            this.gorselAciklama.UseMnemonic = false;
-            //
-            // subeler
-            //
-            this.subeler.BackColor = System.Drawing.Color.FromArgb(10, 37, 64);
-            this.subeler.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.subeler.ForeColor = System.Drawing.Color.White;
-            this.subeler.Location = new System.Drawing.Point(48, 624);
-            this.subeler.Name = "subeler";
-            this.subeler.Size = new System.Drawing.Size(150, 36);
-            this.subeler.TabIndex = 4;
-            this.subeler.Text = "İstanbul · Ankara";
-            this.subeler.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.subeler.UseMnemonic = false;
-            //
-            // sureEtiket
-            //
-            this.sureEtiket.BackColor = System.Drawing.Color.FromArgb(10, 37, 64);
-            this.sureEtiket.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.sureEtiket.ForeColor = System.Drawing.Color.White;
-            this.sureEtiket.Location = new System.Drawing.Point(208, 624);
-            this.sureEtiket.Name = "sureEtiket";
-            this.sureEtiket.Size = new System.Drawing.Size(160, 36);
-            this.sureEtiket.TabIndex = 5;
-            this.sureEtiket.Text = "1–60 gün kiralama";
-            this.sureEtiket.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.sureEtiket.UseMnemonic = false;
             //
             // girisKarti
             //
@@ -142,6 +97,7 @@ namespace arackiralamaotomasyonu
             this.girisKarti.Controls.Add(this.demoEtiket);
             this.girisKarti.Controls.Add(this.uyeDemoButton);
             this.girisKarti.Controls.Add(this.adminDemoButton);
+            this.girisKarti.Controls.Add(this.personelDemoButton);
             this.girisKarti.Location = new System.Drawing.Point(620, 64);
             this.girisKarti.Name = "girisKarti";
             this.girisKarti.Size = new System.Drawing.Size(440, 572);
@@ -170,7 +126,7 @@ namespace arackiralamaotomasyonu
             this.aciklama.Name = "aciklama";
             this.aciklama.Size = new System.Drawing.Size(360, 22);
             this.aciklama.TabIndex = 1;
-            this.aciklama.Text = "Kiralama işlemlerinize devam etmek için giriş yapın.";
+            this.aciklama.Text = "DriveFlow hesabınızla giriş yapın.";
             this.aciklama.UseMnemonic = false;
             //
             // epostaTextEtiket
@@ -331,9 +287,9 @@ namespace arackiralamaotomasyonu
             this.uyeDemoButton.Location = new System.Drawing.Point(40, 494);
             this.uyeDemoButton.Name = "uyeDemoButton";
             this.uyeDemoButton.Ikon = arackiralamaotomasyonu.IkonTuru.Kisi;
-            this.uyeDemoButton.Size = new System.Drawing.Size(174, 46);
+            this.uyeDemoButton.Size = new System.Drawing.Size(112, 46);
             this.uyeDemoButton.TabIndex = 12;
-            this.uyeDemoButton.Text = "Üye demosu";
+            this.uyeDemoButton.Text = "Üye";
             this.uyeDemoButton.UseMnemonic = false;
             this.uyeDemoButton.UseVisualStyleBackColor = false;
             this.uyeDemoButton.Click += new System.EventHandler(this.uyeDemoButton_Click);
@@ -343,15 +299,31 @@ namespace arackiralamaotomasyonu
             this.adminDemoButton.BackColor = System.Drawing.Color.FromArgb(238, 244, 253);
             this.adminDemoButton.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.adminDemoButton.ForeColor = System.Drawing.Color.FromArgb(15, 68, 168);
-            this.adminDemoButton.Location = new System.Drawing.Point(226, 494);
+            this.adminDemoButton.Location = new System.Drawing.Point(288, 494);
             this.adminDemoButton.Name = "adminDemoButton";
             this.adminDemoButton.Ikon = arackiralamaotomasyonu.IkonTuru.Pano;
-            this.adminDemoButton.Size = new System.Drawing.Size(174, 46);
-            this.adminDemoButton.TabIndex = 13;
-            this.adminDemoButton.Text = "Yönetici demosu";
+            this.adminDemoButton.Size = new System.Drawing.Size(112, 46);
+            this.adminDemoButton.TabIndex = 14;
+            this.adminDemoButton.Text = "Yönetici";
             this.adminDemoButton.UseMnemonic = false;
             this.adminDemoButton.UseVisualStyleBackColor = false;
             this.adminDemoButton.Click += new System.EventHandler(this.adminDemoButton_Click);
+            //
+            // personelDemoButton
+            //
+            this.personelDemoButton.BackColor = System.Drawing.Color.FromArgb(238, 244, 253);
+            this.personelDemoButton.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.personelDemoButton.ForeColor = System.Drawing.Color.FromArgb(15, 68, 168);
+            this.personelDemoButton.Location = new System.Drawing.Point(164, 494);
+            this.personelDemoButton.Name = "personelDemoButton";
+            this.personelDemoButton.Ikon = arackiralamaotomasyonu.IkonTuru.Anahtar;
+            this.personelDemoButton.Size = new System.Drawing.Size(112, 46);
+            this.personelDemoButton.TabIndex = 13;
+            this.personelDemoButton.Text = "Personel";
+            this.personelDemoButton.AccessibleName = "Personel demosu (Kadıköy ofisi)";
+            this.personelDemoButton.UseMnemonic = false;
+            this.personelDemoButton.UseVisualStyleBackColor = false;
+            this.personelDemoButton.Click += new System.EventHandler(this.personelDemoButton_Click);
             //
             // Form1
             //
@@ -385,9 +357,6 @@ namespace arackiralamaotomasyonu
         private KapakPanel gorselPanel;
         private PictureBox markaSimgesi;
         private Label gorselBaslik;
-        private Label gorselAciklama;
-        private Label subeler;
-        private Label sureEtiket;
         private YuvarlakPanel girisKarti;
         private Label baslik;
         private Label aciklama;
@@ -405,5 +374,6 @@ namespace arackiralamaotomasyonu
         private Label demoEtiket;
         private YuvarlakDugme uyeDemoButton;
         private YuvarlakDugme adminDemoButton;
+        private YuvarlakDugme personelDemoButton;
     }
 }

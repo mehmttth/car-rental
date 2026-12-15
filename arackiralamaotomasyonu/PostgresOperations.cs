@@ -15,7 +15,7 @@ namespace arackiralamaotomasyonu
                 LockWrites(baglanti, islemBlogu);
                 Member uye;
                 using (var komut = new NpgsqlCommand(@"SELECT id, ad_soyad, eposta, telefon, dogum_tarihi, ehliyet_tarihi,
-                    parola_tuzu, parola_ozeti, yonetici, askida, hatali_giris, kilit_bitis, sifirlama_ozeti, sifirlama_bitis
+                    parola_tuzu, parola_ozeti, rol, askida, hatali_giris, kilit_bitis, sifirlama_ozeti, sifirlama_bitis, ofis_id
                     FROM driveflow.uyeler WHERE eposta_anahtari = @email FOR UPDATE", baglanti, islemBlogu))
                 {
                     komut.Parameters.AddWithValue("email", epostaAdresi.Trim().ToUpperInvariant());
@@ -100,7 +100,8 @@ namespace arackiralamaotomasyonu
             internal void SavePhoto(Guid kimlik, byte[] baytlar)
                 => Change("UPDATE driveflow.araclar SET fotograf=@photo WHERE id=@id", Id(kimlik), Param("photo", NpgsqlDbType.Bytea, baytlar));
 
-            internal void SaveOffice(Office ofis, string eskiAd)
+            /// <summary>Ofisi ekler ya da günceller; kaydın kimliğini döner.</summary>
+            internal long SaveOffice(Office ofis, string eskiAd)
             {
                 var ad = Text("name", ofis.Name);
                 var adres = Text("address", ofis.Address);
@@ -108,14 +109,17 @@ namespace arackiralamaotomasyonu
                 var saatler = Text("hours", ofis.Hours);
                 if (eskiAd == null)
                 {
-                    Change(@"INSERT INTO driveflow.ofisler(ad, adres, telefon, saatler)
-                        VALUES (@name, @address, @phone, @hours)", ad, adres, telefon, saatler);
-                    return;
+                    using (var komut = new NpgsqlCommand(@"INSERT INTO driveflow.ofisler(ad, adres, telefon, saatler)
+                        VALUES (@name, @address, @phone, @hours) RETURNING id", baglanti, islemBlogu))
+                    {
+                        komut.Parameters.AddRange(new[] { ad, adres, telefon, saatler });
+                        return (long)komut.ExecuteScalar();
+                    }
                 }
 
-                Change(@"UPDATE driveflow.ofisler SET ad=@name, adres=@address, telefon=@phone, saatler=@hours WHERE id=@id",
+                Change(@"UPDATE driveflow.ofisler SET ad=@name, adres=@address, telefon=@phone, saatler=@hours, aktif=true WHERE id=@id",
                     ad, adres, telefon, saatler, Param("id", NpgsqlDbType.Bigint, ofis.Id));
-                if (eskiAd == ofis.Name) return;
+                if (eskiAd == ofis.Name) return ofis.Id;
                 using (var komut = new NpgsqlCommand(@"UPDATE driveflow.kiralamalar SET sube=@name
                     WHERE sube=@previous AND durum IN (0, 1, 2)", baglanti, islemBlogu))
                 {
@@ -123,6 +127,7 @@ namespace arackiralamaotomasyonu
                     komut.Parameters.Add(Text("previous", eskiAd));
                     komut.ExecuteNonQuery();
                 }
+                return ofis.Id;
             }
 
             internal void DeactivateOffice(long ofisKimligi)

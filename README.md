@@ -66,12 +66,19 @@ Ayrıntılar [Belgeler/VeritabaniSemasi.md](Belgeler/VeritabaniSemasi.md) dosyas
 
 ## Demo hesapları
 
-Giriş ekranındaki "Üye demosu" ve "Yönetici demosu" düğmeleriyle tek tıkla girilebilir.
+Giriş ekranındaki "Üye", "Personel" ve "Yönetici" düğmeleriyle tek tıkla girilebilir.
 
 | Rol | E-posta | Parola |
 |---|---|---|
 | Yönetici | `driveflow.admin@outlook.com` | `DriveFlowAdmin26!` |
+| Personel (Kadıköy ofisi) | `demo.personel@driveflow.local` | `DriveFlowPersonel26!` |
 | Üye | `deniz.kaya@gmail.com` | `DriveFlowUye26!` |
+
+## Roller
+
+- **Müşteri (üye):** kendi kiralamaları, katalog, profil.
+- **Personel:** her ofisin bir personel hesabı vardır. Yalnız kendi ofisindeki araçların kiralamalarını onaylar, teslim eder, iade alır, ödeme girer; aracı bakıma alıp kiralamaya açabilir. Araç ekleyemez, fiyat değiştiremez, üyeleri ve raporları göremez.
+- **Yönetici:** her şey. Yeni ofis eklediğinde o ofisin personel hesabı kendiliğinden açılır; giriş için Üyeler ekranından bu hesaba sıfırlama kodu üretir. Ofis kaldırılınca personel hesabı askıya alınır.
 
 Gerçek kullanımda demo girişini kapatmak için `DRIVEFLOW_DEMO=0` ortam değişkenini tanımlayın.
 

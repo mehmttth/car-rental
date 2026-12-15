@@ -10,8 +10,8 @@ using System.Windows.Forms;
 namespace arackiralamaotomasyonu
 {
     /// <summary>
-    /// Açılış ekranı: gece manzarası üzerinde logo, slogan, adım adım durum metni ve koyu cam panel içinde
-    /// yeni nesil sportif (mavimsi) MBUX tarzı devir saati ile hız göstergesi; yükleme yüzdesine göre
+    /// Açılış ekranı: gece manzarası üzerinde logo, ortalı slogan, panelsiz iki kadran (devir saati ve hız göstergesi)
+    /// ve altta durum metni, yüzde ile tam genişlikte ilerleme çizgisi. Yükleme yüzdesine göre
     /// vites geçişli devir ve doğrusal hız ibreleri eş zamanlı yükselir.
     /// Veritabanı açılırken ana iş parçacığı beklediği için ekran kendi iş parçacığında çalışır; böylece animasyon akıcı kalır.
     /// </summary>
@@ -30,6 +30,7 @@ namespace arackiralamaotomasyonu
         private static readonly Color AcikVurgu = Color.FromArgb(77, 166, 255);
         private static readonly Color EtiketVurgu = Color.FromArgb(120, 195, 255);
         private static readonly Color BuzVurgu = Color.FromArgb(135, 206, 255);
+        private static readonly Color SolukYazi = Color.FromArgb(159, 180, 209);
         private static readonly double[,] Vitesler =
         {
             { 0, 40, 800, 5800 },
@@ -45,14 +46,12 @@ namespace arackiralamaotomasyonu
         private readonly System.Windows.Forms.Timer zamanlayici = new System.Windows.Forms.Timer { Interval = 15 };
         private readonly Stopwatch sure = Stopwatch.StartNew();
 
-        private readonly Font fontDevirSayi = new Font("Segoe UI Light", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
-        private readonly Font fontHizSayi = new Font("Segoe UI Light", 8F, FontStyle.Regular, GraphicsUnit.Pixel);
-        private readonly Font fontHizOku = new Font("Segoe UI Light", 20F, FontStyle.Regular, GraphicsUnit.Pixel);
-        private readonly Font fontVites = new Font("Segoe UI Semibold", 16F, FontStyle.Regular, GraphicsUnit.Pixel);
-        private readonly Font fontBirimHiz = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Pixel);
-        private readonly Font fontBirimDevir = new Font("Segoe UI", 6F, FontStyle.Regular, GraphicsUnit.Pixel);
-        private readonly Font fontYuzde = new Font("Segoe UI Light", 26F, FontStyle.Regular, GraphicsUnit.Pixel);
-        private readonly Font fontYukleniyor = new Font("Segoe UI Semibold", 8.5F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private readonly Font fontDevirSayi = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private readonly Font fontHizSayi = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private readonly Font fontHizOku = new Font("Segoe UI Semibold", 22F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private readonly Font fontVites = new Font("Segoe UI Semibold", 20F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private readonly Font fontBirimHiz = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private readonly Font fontBirimDevir = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Pixel);
         private readonly StringFormat merkezBicim = new StringFormat
         {
             Alignment = StringAlignment.Center,
@@ -121,8 +120,6 @@ namespace arackiralamaotomasyonu
                 fontVites.Dispose();
                 fontBirimHiz.Dispose();
                 fontBirimDevir.Dispose();
-                fontYuzde.Dispose();
-                fontYukleniyor.Dispose();
                 merkezBicim.Dispose();
                 tipografikBicim.Dispose();
             }
@@ -301,7 +298,7 @@ namespace arackiralamaotomasyonu
             Invalidate(GostergeAlani());
         }
 
-        private Rectangle GostergeAlani() => new Rectangle(0, 160, ClientSize.Width, ClientSize.Height - 160);
+        private Rectangle GostergeAlani() => new Rectangle(0, 104, ClientSize.Width, ClientSize.Height - 104);
 
         private static int Vites(double hiz)
         {
@@ -367,162 +364,71 @@ namespace arackiralamaotomasyonu
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-            // 1. Arka plan: giriş fotoğrafının gün batımı ve deniz bölümü + soldan ve alttan lacivert geçişler
+            // 1. Arka plan: giriş fotoğrafının gün batımı bölümü; ortası koyulaştırılır, üst ve alt kenar lacivertle kapanır.
             var kesit = new RectangleF(300, 360, 724, 434);
             g.DrawImage(arkaPlan, new RectangleF(0, 0, w, h), kesit, GraphicsUnit.Pixel);
-            using (var gecis = new LinearGradientBrush(new Rectangle(0, 0, w, h), Color.FromArgb(246, 10, 37, 64), Color.FromArgb(110, 10, 37, 64), 0f))
-                g.FillRectangle(gecis, 0, 0, w, h);
-            using (var alt = new LinearGradientBrush(new Rectangle(0, h - 130, w, 130), Color.FromArgb(0, 10, 37, 64), Color.FromArgb(240, 8, 28, 50), 90f))
-                g.FillRectangle(alt, 0, h - 130, w, 131);
+            using (var ortu = new SolidBrush(Color.FromArgb(160, 7, 22, 40)))
+                g.FillRectangle(ortu, 0, 0, w, h);
+            using (var kenarYol = new GraphicsPath())
+            {
+                kenarYol.AddEllipse(-w * 0.2f, -h * 0.1f, w * 1.4f, h * 1.35f);
+                using (var vinyet = new PathGradientBrush(kenarYol)
+                {
+                    CenterPoint = new PointF(w / 2f, h * 0.58f),
+                    CenterColor = Color.FromArgb(0, 8, 26, 48),
+                    SurroundColors = new[] { Color.FromArgb(150, 8, 26, 48) }
+                })
+                    g.FillRectangle(vinyet, 0, 0, w, h);
+            }
+            using (var ust = new LinearGradientBrush(new Rectangle(0, 0, w, 150), Color.FromArgb(150, 10, 37, 64), Color.FromArgb(0, 10, 37, 64), 90f))
+                g.FillRectangle(ust, 0, 0, w, 150);
+            using (var alt = new LinearGradientBrush(new Rectangle(0, h - 170, w, 170), Color.FromArgb(0, 6, 18, 34), Color.FromArgb(242, 6, 18, 34), 90f))
+                g.FillRectangle(alt, 0, h - 170, w, 171);
 
-            // 2. Logo, sürüm, slogan ve alt başlık
-            g.DrawImage(logo, new Rectangle(40, 34, 116, 56));
+            // 2. Logo, sürüm, ortalı slogan ve varsa kurulum notu
+            g.DrawImage(logo, new Rectangle(32, 26, 96, 46));
             using (var surum = new Font("Segoe UI", 8.5F))
-                TextRenderer.DrawText(g, Surum, surum, new Rectangle(0, 30, w - 36, 20), Color.FromArgb(169, 190, 220),
+                TextRenderer.DrawText(g, Surum, surum, new Rectangle(0, 30, w - 32, 18), SolukYazi,
                     TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-            using (var baslik = new Font("Segoe UI", 21F, FontStyle.Bold))
-                TextRenderer.DrawText(g, "Yolculuk burada başlar.", baslik, new Point(36, 96), Color.White, TextFormatFlags.NoPrefix);
-            using (var alt = new Font("Segoe UI", 10.5F))
-                TextRenderer.DrawText(g, "Araç kiralama otomasyonu", alt, new Point(40, 136), Color.FromArgb(211, 224, 242), TextFormatFlags.NoPrefix);
-
-            // 3. MBUX geniş cam gösterge paneli ve kadranlar
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            CizPanel(g, 20f, 168f, 560f, 150f, 14f, gosterilenDevir);
-
-            const float kadranY = 243f;
-            const float kadranR = 68f;
-            CizDevirSaati(g, 160f, kadranY, kadranR, gosterilenDevir, gosterilenHiz);
-            CizHizGostergesi(g, 440f, kadranY, kadranR, gosterilenHiz);
-            CizOrtaBilgi(g, 300f, kadranY, ilerleme);
-
-            // 4. Durum metni ve varsa kurulum notu
-            using (var durumYazi = new Font("Segoe UI", 10.5F, FontStyle.Bold))
-                TextRenderer.DrawText(g, durum, durumYazi, new Rectangle(0, 322, w, 20), Color.White,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix);
+            using (var baslik = new Font("Segoe UI", 16.5F, FontStyle.Bold))
+                TextRenderer.DrawText(g, "Yolculuk burada başlar.", baslik, new Rectangle(0, 78, w, 34), Color.White,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             if (!string.IsNullOrEmpty(not))
-                using (var notYazi = new Font("Segoe UI", 9F))
-                    TextRenderer.DrawText(g, not, notYazi, new Rectangle(0, 340, w, 18), Color.FromArgb(195, 211, 234),
+                using (var notYazi = new Font("Segoe UI", 8.5F))
+                    TextRenderer.DrawText(g, not, notYazi, new Rectangle(0, 108, w, 16), Color.FromArgb(195, 211, 234),
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix);
+
+            // 3. Panelsiz iki kadran: devir saati ve hız göstergesi
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            const float kadranY = 210f;
+            const float kadranR = 80f;
+            CizDevirSaati(g, 190f, kadranY, kadranR, gosterilenDevir, gosterilenHiz);
+            CizHizGostergesi(g, 410f, kadranY, kadranR, gosterilenHiz);
+
+            // 4. Alt şerit: solda durum, sağda yüzde, altında tam genişlikte ilerleme çizgisi
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            int yuzde = (int)Math.Round(Math.Max(0.0, Math.Min(1.0, ilerleme)) * 100);
+            using (var durumYazi = new Font("Segoe UI", 9F))
+                TextRenderer.DrawText(g, durum, durumYazi, new Rectangle(32, 306, w - 140, 20), Color.FromArgb(213, 226, 243),
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+            using (var yuzdeYazi = new Font("Segoe UI", 9F, FontStyle.Bold))
+                TextRenderer.DrawText(g, "%" + yuzde, yuzdeYazi, new Rectangle(w - 132, 306, 100, 20), Color.White,
+                    TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            CizIlerlemeCizgisi(g, new RectangleF(32f, 332f, w - 64f, 4f), ilerleme);
         }
 
-        private static void CizPanel(Graphics g, float x, float y, float w, float h, float yaricap, double devir)
+        private static void CizIlerlemeCizgisi(Graphics g, RectangleF alan, double oran)
         {
-            float amp = Math.Max(0f, Math.Min(1f, (float)((devir - 6000.0) / 700.0)));
-            var kutu = new RectangleF(x, y, w, h);
-            using (var yol = Tema.YuvarlakYol(kutu, yaricap))
-            {
-                using (var dolgu = new LinearGradientBrush(new PointF(x, y), new PointF(x, y + h),
-                    Color.FromArgb(199, 6, 8, 12), Color.FromArgb(230, 2, 3, 5)))
-                {
-                    g.FillPath(dolgu, yol);
-                }
-
-                // 6000+ devirde panel üst ve alt kenarlarında mavi ambiyans ışığı
-                if (amp > 0.01f)
-                {
-                    using (var eskiKirpma = g.Clip)
-                    {
-                        g.SetClip(yol, CombineMode.Intersect);
-
-                        using (var ustIsik = new LinearGradientBrush(new PointF(x, y), new PointF(x, y + 36f), Color.Transparent, Color.Transparent))
-                        {
-                            ustIsik.InterpolationColors = new ColorBlend
-                            {
-                                Colors = new[]
-                                {
-                                    Color.FromArgb(Math.Min(255, (int)Math.Round(0.48f * amp * 255f)), 56, 152, 255),
-                                    Color.FromArgb(Math.Min(255, (int)Math.Round(0.17f * amp * 255f)), 96, 175, 255),
-                                    Color.FromArgb(0, 56, 152, 255)
-                                },
-                                Positions = new[] { 0f, 0.45f, 1f }
-                            };
-                            g.FillRectangle(ustIsik, x, y, w, 36f);
-                        }
-
-                        using (var altIsik = new LinearGradientBrush(new PointF(x, y + h), new PointF(x, y + h - 36f), Color.Transparent, Color.Transparent))
-                        {
-                            altIsik.InterpolationColors = new ColorBlend
-                            {
-                                Colors = new[]
-                                {
-                                    Color.FromArgb(Math.Min(255, (int)Math.Round(0.50f * amp * 255f)), 56, 152, 255),
-                                    Color.FromArgb(Math.Min(255, (int)Math.Round(0.18f * amp * 255f)), 96, 175, 255),
-                                    Color.FromArgb(0, 56, 152, 255)
-                                },
-                                Positions = new[] { 0f, 0.45f, 1f }
-                            };
-                            g.FillRectangle(altIsik, x, y + h - 36f, w, 36f);
-                        }
-
-                        g.Clip = eskiKirpma;
-                    }
-
-                    float[] haleAlfalari = { 0.14f, 0.28f, 0.76f };
-                    float[] haleKalinliklari = { 5.5f, 2.8f, 1.3f };
-                    for (int i = 0; i < haleAlfalari.Length; i++)
-                    {
-                        int alfa = Math.Max(1, Math.Min(255, (int)Math.Round(haleAlfalari[i] * amp * 255f)));
-                        using (var hale = new Pen(Color.FromArgb(alfa, 96, 175, 255), haleKalinliklari[i]))
-                        {
-                            g.DrawLine(hale, x + yaricap, y, x + w - yaricap, y);
-                            g.DrawLine(hale, x + yaricap, y + h, x + w - yaricap, y + h);
-                        }
-                    }
-                }
-
-                Color kenarRengi = amp > 0.01f
-                    ? Color.FromArgb(Math.Min(255, (int)Math.Round((0.10f + 0.45f * amp) * 255f)), 120, 195, 255)
-                    : Color.FromArgb(20, 255, 255, 255);
-                using (var kenar = new Pen(kenarRengi, 1f))
-                    g.DrawPath(kenar, yol);
-            }
-
-            Color ustParlamaRengi = amp > 0.01f
-                ? Color.FromArgb(Math.Min(255, (int)Math.Round((0.12f + 0.62f * amp) * 255f)), 185, 226, 255)
-                : Color.FromArgb(26, 255, 255, 255);
-            using (var ustParlama = new Pen(ustParlamaRengi, 1f))
-                g.DrawLine(ustParlama, x + yaricap, y + 1f, x + w - yaricap, y + 1f);
-        }
-
-        private void CizOrtaBilgi(Graphics g, float cx, float cy, double prog)
-        {
-            double kilitliProg = Math.Max(0.0, Math.Min(1.0, prog));
-            int yuzde = (int)Math.Round(kilitliProg * 100);
-            g.DrawString("%" + yuzde, fontYuzde, Brushes.White, new PointF(cx, cy - 4f), merkezBicim);
-
-            const string etiket = "YÜKLENİYOR";
-            float[] genislikler = new float[etiket.Length];
-            float toplamGen = 0f;
-            for (int i = 0; i < etiket.Length; i++)
-            {
-                genislikler[i] = g.MeasureString(etiket[i].ToString(), fontYukleniyor, PointF.Empty, tipografikBicim).Width;
-                toplamGen += genislikler[i];
-            }
-            toplamGen += 2f * (etiket.Length - 1);
-            float harfX = cx - toplamGen / 2f;
-            using (var etiketFirca = new SolidBrush(Color.FromArgb(240, EtiketVurgu)))
-            {
-                for (int i = 0; i < etiket.Length; i++)
-                {
-                    g.DrawString(etiket[i].ToString(), fontYukleniyor, etiketFirca, new PointF(harfX, cy + 16f), tipografikBicim);
-                    harfX += genislikler[i] + 2f;
-                }
-            }
-
-            const float cizgiW = 60f;
-            float cizgiX = cx - cizgiW / 2f;
-            float cizgiY = cy + 28f;
-            using (var arkaKalem = new Pen(Color.FromArgb(36, 255, 255, 255), 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-                g.DrawLine(arkaKalem, cizgiX, cizgiY, cizgiX + cizgiW, cizgiY);
-
-            float doluW = (float)(cizgiW * kilitliProg);
-            if (doluW > 0.5f)
-            {
-                using (var haleKalem = new Pen(Color.FromArgb(71, Vurgu), 4.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-                    g.DrawLine(haleKalem, cizgiX, cizgiY, cizgiX + doluW, cizgiY);
-                using (var doluKalem = new Pen(Color.FromArgb(250, 96, 175, 255), 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-                    g.DrawLine(doluKalem, cizgiX, cizgiY, cizgiX + doluW, cizgiY);
-            }
+            using (var zeminYol = Tema.YuvarlakYol(alan, alan.Height / 2f))
+            using (var zemin = new SolidBrush(Color.FromArgb(36, 255, 255, 255)))
+                g.FillPath(zemin, zeminYol);
+            float dolu = (float)(alan.Width * Math.Max(0.0, Math.Min(1.0, oran)));
+            if (dolu < alan.Height) return;
+            var doluAlan = new RectangleF(alan.X, alan.Y, dolu, alan.Height);
+            using (var doluYol = Tema.YuvarlakYol(doluAlan, alan.Height / 2f))
+            using (var firca = new LinearGradientBrush(new RectangleF(alan.X - 1f, alan.Y, dolu + 2f, alan.Height),
+                Color.FromArgb(24, 89, 214), Vurgu, 0f))
+                g.FillPath(firca, doluYol);
         }
 
         private static void CizKadranTabani(Graphics g, float cx, float cy, float r)
@@ -645,7 +551,7 @@ namespace arackiralamaotomasyonu
 
         private static void CizIcDiskVeCam(Graphics g, float cx, float cy, float r, Action icerikCiz)
         {
-            float icR = r * 0.30f;
+            float icR = r * 0.33f;
             using (var diskFirca = new SolidBrush(Color.FromArgb(5, 6, 8)))
             using (var diskKenar = new Pen(Color.FromArgb(26, 255, 255, 255), 1f))
             {
@@ -711,7 +617,7 @@ namespace arackiralamaotomasyonu
 
                     if (ana)
                     {
-                        float sayiR = r * 0.58f;
+                        float sayiR = r * 0.55f;
                         g.DrawString(((int)Math.Round(deger)).ToString(), fontDevirSayi, yuksekBolge ? yuksekYazi : normalYazi,
                             new PointF(cx + cos * sayiR, cy + sin * sayiR), merkezBicim);
                     }
@@ -728,11 +634,11 @@ namespace arackiralamaotomasyonu
                 float basX = cx - (genD + genV) / 2f;
 
                 using (var vurguFirca = new SolidBrush(AcikVurgu))
-                    g.DrawString("D", fontVites, vurguFirca, new PointF(basX, cy - 3f), tipografikBicim);
-                g.DrawString(vitesMetni, fontVites, Brushes.White, new PointF(basX + genD, cy - 3f), tipografikBicim);
+                    g.DrawString("D", fontVites, vurguFirca, new PointF(basX, cy - 4f), tipografikBicim);
+                g.DrawString(vitesMetni, fontVites, Brushes.White, new PointF(basX + genD, cy - 4f), tipografikBicim);
 
                 using (var birimFirca = new SolidBrush(Color.FromArgb(160, 172, 190)))
-                    g.DrawString("1/min x1000", fontBirimDevir, birimFirca, new PointF(cx, cy + 9.5f), merkezBicim);
+                    g.DrawString("x1000 d/dk", fontBirimDevir, birimFirca, new PointF(cx, cy + 15f), merkezBicim);
             });
         }
 
@@ -762,9 +668,9 @@ namespace arackiralamaotomasyonu
                     float icR = ana ? r * 0.71f : r * 0.755f;
                     g.DrawLine(ana ? anaCizgi : araCizgi, cx + cos * icR, cy + sin * icR, cx + cos * disR, cy + sin * disR);
 
-                    if (ana)
+                    if (deger % 40 == 0)
                     {
-                        float sayiR = r * 0.60f;
+                        float sayiR = r * 0.55f;
                         g.DrawString(deger.ToString(), fontHizSayi, normalYazi,
                             new PointF(cx + cos * sayiR, cy + sin * sayiR), merkezBicim);
                     }
@@ -775,9 +681,9 @@ namespace arackiralamaotomasyonu
 
             CizIcDiskVeCam(g, cx, cy, r, () =>
             {
-                g.DrawString(((int)Math.Round(kilitliHiz)).ToString(), fontHizOku, Brushes.White, new PointF(cx, cy - 3f), merkezBicim);
+                g.DrawString(((int)Math.Round(kilitliHiz)).ToString(), fontHizOku, Brushes.White, new PointF(cx, cy - 2f), merkezBicim);
                 using (var birimFirca = new SolidBrush(Color.FromArgb(160, 172, 190)))
-                    g.DrawString("km/h", fontBirimHiz, birimFirca, new PointF(cx, cy + 12f), merkezBicim);
+                    g.DrawString("km/sa", fontBirimHiz, birimFirca, new PointF(cx, cy + 15f), merkezBicim);
             });
         }
 

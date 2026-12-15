@@ -16,6 +16,10 @@ namespace arackiralamaotomasyonu
         public AracDuzenlemeFormu()
         {
             InitializeComponent();
+            // Kaydırırken düğmelerin yarım çizilmesini önlemek için form kaydırıldıkça yeniden boyanır.
+            Tema.CiftTamponla(this);
+            Scroll += (gonderen, e) => Invalidate(true);
+            MouseWheel += (gonderen, e) => Invalidate(true);
         }
 
         internal AracDuzenlemeFormu(RentalStore depo, Member yonetici, Vehicle aracKaydi, WorkspacePages sayfalar) : this()
@@ -50,13 +54,31 @@ namespace arackiralamaotomasyonu
             gunlukUcret.ValueChanged += (gonderen, e) => UpdateRateHint();
             UpdateRateHint();
             if (aracKaydi != null && depo.VehiclePhoto(aracKaydi.Id) != null) fotoDurum.Text = "Yüklenen fotoğraf kayıtlı.";
+            if (yonetici.IsStaff) PersonelIcinKisitla();
+        }
+
+        /// <summary>
+        /// Personel yalnız aracı bakıma alabilir veya kiralamaya açabilir; diğer alanlar salt okunur gösterilir.
+        /// Aynı kural RentalStore.SaveVehicle içinde de uygulanır.
+        /// </summary>
+        private void PersonelIcinKisitla()
+        {
+            baslik.Text = "Araç durumunu değiştir";
+            aciklama.Text = "Aracı bakıma alın veya kiralamaya açın. Diğer bilgileri yönetici değiştirir.";
+            foreach (Control alan in new Control[] { adText, plakaText, sinifCombo, subeCombo, vitesCombo, yakitCombo, koltukSayi,
+                gunlukUcret, aylik1, aylik3, aylik5, gorselCombo })
+                alan.Enabled = false;
+            fotoSecButton.Visible = fotoKaldirButton.Visible = false;
+            // Arşiv seçeneği yöneticiye ait.
+            while (durumCombo.Items.Count > 2) durumCombo.Items.RemoveAt(durumCombo.Items.Count - 1);
         }
 
         private void UpdateRateHint()
         {
             var gunluk = gunlukUcret.Value;
-            tarifeIpucu.Text = "0 = otomatik · " + string.Join(" / ",
-                new[] { 1, 3, 5 }.Select(ay => FormTools.Money(Vehicle.SuggestedMonthlyRate(gunluk, ay))));
+            tarifeIpucu.Text = "0 ise otomatik: " + string.Join(" · ",
+                new[] { 1, 3, 5 }.Select(ay => (ay == 1 ? "1–2 ay " : ay == 3 ? "3–4 ay " : "5–6 ay ")
+                    + FormTools.Money(Vehicle.SuggestedMonthlyRate(gunluk, ay))));
         }
 
         private static decimal? CustomRate(NumericUpDown input) => input.Value == 0 ? (decimal?)null : input.Value;

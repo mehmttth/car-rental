@@ -20,6 +20,15 @@ namespace arackiralamaotomasyonu
             this.depo = depo;
             this.yonetici = yonetici;
             this.sayfalar = sayfalar;
+            // Personel araç ekleyemez; mevcut araçların yalnız durumunu ve bakım notunu değiştirir.
+            ekleButton.Visible = !yonetici.IsStaff;
+            if (yonetici.IsStaff)
+            {
+                duzenleButton.Text = "Durumu değiştir";
+                aciklama.Text = "Ofisinizdeki araçları bakıma alın veya yeniden kiralamaya açın.";
+                duzenleButton.Left = ekleButton.Left;
+                bakimButton.Left = duzenleButton.Right + 12;
+            }
         }
 
         internal void RefreshPage()

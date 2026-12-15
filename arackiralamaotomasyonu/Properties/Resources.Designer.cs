@@ -71,7 +71,6 @@ namespace arackiralamaotomasyonu.Properties
         internal static global::System.Drawing.Bitmap Hero => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Hero", resourceCulture);
         internal static global::System.Drawing.Bitmap Banner => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Banner", resourceCulture);
         internal static global::System.Drawing.Bitmap Logo => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Logo", resourceCulture);
-        internal static global::System.Drawing.Bitmap SplashArac => (global::System.Drawing.Bitmap)ResourceManager.GetObject("SplashArac", resourceCulture);
         internal static global::System.Drawing.Icon UygulamaIkonu => (global::System.Drawing.Icon)ResourceManager.GetObject("UygulamaIkonu", resourceCulture);
         internal static global::System.Drawing.Bitmap Thumb0 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb0", resourceCulture);
         internal static global::System.Drawing.Bitmap Thumb1 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb1", resourceCulture);
@@ -79,5 +78,17 @@ namespace arackiralamaotomasyonu.Properties
         internal static global::System.Drawing.Bitmap Thumb3 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb3", resourceCulture);
         internal static global::System.Drawing.Bitmap Thumb4 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb4", resourceCulture);
         internal static global::System.Drawing.Bitmap Thumb5 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb5", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb6 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb6", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb7 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb7", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb8 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb8", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb9 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb9", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb10 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb10", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb11 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb11", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb12 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb12", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb13 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb13", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb14 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb14", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb15 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb15", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb16 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb16", resourceCulture);
+        internal static global::System.Drawing.Bitmap Thumb17 => (global::System.Drawing.Bitmap)ResourceManager.GetObject("Thumb17", resourceCulture);
     }
 }

@@ -63,14 +63,14 @@ namespace arackiralamaotomasyonu
                 throw new InvalidOperationException("Yönetici kurulumu için e-posta ve parola birlikte belirtilmeli.");
             ValidateEmail(epostaAdresi);
             ValidatePassword(parola);
-            if (SameEmail(DemoAdmin, epostaAdresi) || SameEmail(DemoMember, epostaAdresi))
+            if (IsDemoEmail(epostaAdresi))
                 throw new InvalidOperationException("Yönetici kurulumu için farklı bir e-posta kullanın.");
             veritabani.Write((veri, yazici) =>
             {
                 if (veri.Members.Any(m => m.IsAdmin && !SameEmail(m.Email, DemoAdmin))) return false;
                 if (veri.Members.Any(m => SameEmail(m.Email, epostaAdresi)))
                     throw new InvalidOperationException("Yönetici e-postası mevcut bir üyeye ait.");
-                yazici.InsertMember(MakeMember("DriveFlow Yönetimi", epostaAdresi, "", new DateTime(1988, 1, 1), new DateTime(2008, 1, 1), parola, true));
+                yazici.InsertMember(MakeMember("DriveFlow Yönetimi", epostaAdresi, "", new DateTime(1988, 1, 1), new DateTime(2008, 1, 1), parola, MemberRole.Admin));
                 return true;
             });
         }
@@ -102,7 +102,8 @@ namespace arackiralamaotomasyonu
         {
             return veritabani.ReadRelated((veri, okuyucu) =>
             {
-                RequireMember(veri, islemYapan, yonetici: true);
+                if (!CanManageVehicle(veri, RequireMember(veri, islemYapan), aracKimligi))
+                    throw new InvalidOperationException("Bu aracın bakım geçmişine erişilemiyor.");
                 return okuyucu.ReadEvents(aracKimligi, true);
             });
         }
@@ -176,8 +177,9 @@ namespace arackiralamaotomasyonu
             if (odemeBilgisi == PaymentStatus.Pending) tahsilEdilen = 0;
             veritabani.Write((veri, yazici) =>
             {
-                RequireMember(veri, islemYapan, yonetici: true);
                 var r = RequireRental(veri, islemYapan, kimlik);
+                if (!CanManageRental(veri, RequireMember(veri, islemYapan), r))
+                    throw new InvalidOperationException("Ödeme kaydını yalnız yönetici veya aracın ofisindeki personel girebilir.");
                 if (tahsilEdilen > PaymentLimit(r)) throw new InvalidOperationException("Tahsilat tutarını kontrol edin.");
                 if (odemeBilgisi == PaymentStatus.Refunded && r.Payment == PaymentStatus.Pending)
                     throw new InvalidOperationException("Önce bir tahsilat kaydı oluşturun.");
@@ -241,8 +243,8 @@ namespace arackiralamaotomasyonu
             return veritabani.Write((veri, yazici) =>
             {
                 RequireMember(veri, islemYapan, yonetici: true);
-                var hesap = veri.Members.SingleOrDefault(m => m.Id == kimlik && !m.IsAdmin && !m.Disabled && !SameEmail(m.Email, DemoMember));
-                if (hesap == null) throw new InvalidOperationException("Etkin bir üye hesabı seçin.");
+                var hesap = veri.Members.SingleOrDefault(m => m.Id == kimlik && !m.IsAdmin && !m.Disabled && !IsDemoEmail(m.Email));
+                if (hesap == null) throw new InvalidOperationException("Etkin bir üye veya personel hesabı seçin.");
                 var baytlar = new byte[16];
                 using (var rastgeleUretec = RandomNumberGenerator.Create()) rastgeleUretec.GetBytes(baytlar);
                 string kodDegeri = BitConverter.ToString(baytlar).Replace("-", "");
@@ -279,7 +281,7 @@ namespace arackiralamaotomasyonu
 
         private static void WritePassword(PostgresDatabase.Writer yazici, Member uye, string parola)
         {
-            if (SameEmail(uye.Email, DemoAdmin) || SameEmail(uye.Email, DemoMember))
+            if (IsDemoEmail(uye.Email))
                 throw new InvalidOperationException("Demo hesabı parolası değiştirilemez. Kendi üye hesabınızı kullanın.");
             var tuz = new byte[24];
             using (var rastgeleUretec = RandomNumberGenerator.Create()) rastgeleUretec.GetBytes(tuz);
@@ -289,7 +291,7 @@ namespace arackiralamaotomasyonu
         private static Rental RequireRental(RentalData veri, Guid islemYapan, Guid kimlik)
         {
             var uye = RequireMember(veri, islemYapan);
-            var kiralama = veri.Rentals.SingleOrDefault(r => r.Id == kimlik && (uye.IsAdmin || r.MemberId == islemYapan));
+            var kiralama = veri.Rentals.SingleOrDefault(r => r.Id == kimlik && (r.MemberId == islemYapan || CanManageRental(veri, uye, r)));
             return kiralama ?? throw new InvalidOperationException("Kiralama kaydına erişilemiyor.");
         }
 

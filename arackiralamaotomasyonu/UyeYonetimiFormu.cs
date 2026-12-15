@@ -28,11 +28,13 @@ namespace arackiralamaotomasyonu
             {
                 var veri = depo.View(yonetici.Id);
                 uyeGrid.Rows.Clear();
-                foreach (var uye in veri.Members.Where(m => !m.IsAdmin).OrderBy(m => m.Name))
+                // Personel hesapları üstte listelenir; yönetici sıfırlama kodu üreterek onlara giriş verir.
+                foreach (var uye in veri.Members.Where(m => !m.IsAdmin).OrderBy(m => m.IsStaff ? 0 : 1).ThenBy(m => m.Name))
                 {
                     if (!FormTools.Matches(arama.Text, uye.Name, uye.Email, uye.Phone)) continue;
-                    FormTools.AddRow(uyeGrid, uye, uye.Name, uye.Email, uye.Phone, uye.LicenseDate.ToString("dd.MM.yyyy"),
-                        uye.Disabled ? "Askıda" : "Aktif");
+                    string durum = uye.Disabled ? "Askıda" : "Aktif";
+                    FormTools.AddRow(uyeGrid, uye, uye.Name, uye.Email, uye.Phone,
+                        uye.IsStaff ? "—" : uye.LicenseDate.ToString("dd.MM.yyyy"), uye.IsStaff ? "Personel · " + durum : durum);
                 }
                 UpdateAction();
             });
@@ -43,7 +45,8 @@ namespace arackiralamaotomasyonu
             var uye = FormTools.Selected<Member>(uyeGrid);
             durumButton.Enabled = uye != null;
             kodButton.Enabled = uye != null && !uye.Disabled &&
-                !string.Equals(uye.Email, RentalStore.DemoMember, StringComparison.OrdinalIgnoreCase);
+                !string.Equals(uye.Email, RentalStore.DemoMember, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(uye.Email, RentalStore.DemoStaff, StringComparison.OrdinalIgnoreCase);
             durumButton.Text = uye?.Disabled == true ? "Hesabı etkinleştir" : "Hesabı askıya al";
         }
 

@@ -71,13 +71,16 @@ namespace arackiralamaotomasyonu
 
         private void kayitButton_Click(object gonderen, EventArgs e)
         {
-            FormTools.Run(this, () =>
+            if (parolaText.Text != tekrarText.Text)
             {
-                if (parolaText.Text != tekrarText.Text) throw new InvalidOperationException("Parolalar eşleşmiyor.");
-                var uye = depo.Register(adText.Text, epostaText.Text, telefonText.Text,
-                    dogumTarih.Value, ehliyetTarih.Value, parolaText.Text);
-                kayitOlunca(uye);
-            });
+                FormTools.Inform(this, "Parolalar eşleşmiyor.");
+                return;
+            }
+            // Alanlar arayüz iş parçacığında okunur; parola özeti arka planda hesaplanır.
+            string ad = adText.Text, eposta = epostaText.Text, telefon = telefonText.Text, parola = parolaText.Text;
+            DateTime dogum = dogumTarih.Value, ehliyet = ehliyetTarih.Value;
+            FormTools.RunInBackground(this, () => depo.Register(ad, eposta, telefon, dogum, ehliyet, parola), kayitOlunca,
+                kayitButton, "Hesap oluşturuluyor…", geriButton);
         }
 
         private void geriButton_Click(object gonderen, EventArgs e) => geriDonunce();

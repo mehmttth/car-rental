@@ -9,7 +9,7 @@ namespace arackiralamaotomasyonu
         internal OfisDuzenlemeFormu(RentalStore depo, Guid islemYapan, WorkspacePages sayfalar, Office ofis)
         {
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(570, 415);
+            ClientSize = new Size(570, 500);
             AutoScroll = true;
             AutoScrollMinSize = ClientSize;
             BackColor = Color.White;
@@ -18,32 +18,40 @@ namespace arackiralamaotomasyonu
 
             Controls.Add(new Label
             {
-                Text = Text, Location = new Point(24, 16), Size = new Size(516, 42),
-                Font = new Font("Segoe UI", 22F, FontStyle.Bold), ForeColor = Tema.Murekkep
+                Text = Text, Location = new Point(22, 14), Size = new Size(520, 46),
+                Font = new Font("Segoe UI", 25F, FontStyle.Bold), ForeColor = Tema.Murekkep, UseMnemonic = false
             });
-            var ad = Alan("Ofis adı", ofis?.Name, 100, 70);
-            var adres = Alan("Adres", ofis?.Address, 240, 134, true);
-            var telefon = Alan("Telefon", ofis?.Phone, 40, 234);
-            var saatler = Alan("Çalışma saatleri", ofis?.Hours, 100, 298);
+            Controls.Add(new Label
+            {
+                Text = "Ofisin adını ve üyelere görünen iletişim bilgilerini düzenleyin.",
+                Location = new Point(25, 62), Size = new Size(516, 22),
+                Font = new Font("Segoe UI", 10F), ForeColor = Tema.Soluk, UseMnemonic = false
+            });
+            var ad = Alan("Ofis adı", ofis?.Name, 100, 100);
+            var adres = Alan("Adres", ofis?.Address, 240, 168, true);
+            var telefon = Alan("Telefon", ofis?.Phone, 40, 270);
+            var saatler = Alan("Çalışma saatleri", ofis?.Hours, 100, 338);
 
             var geri = new YuvarlakDugme
             {
-                Text = "Vazgeç", Location = new Point(24, 365), Size = new Size(128, 38),
-                BackColor = Tema.BuzMavisi, ForeColor = Tema.Murekkep, Ikon = IkonTuru.Geri
+                Text = "Vazgeç", Location = new Point(24, 428), Size = new Size(128, 40), Cursor = Cursors.Hand,
+                BackColor = Color.White, ForeColor = Tema.Murekkep, Ikon = IkonTuru.Geri, FlatStyle = FlatStyle.Flat
             };
             var kaydet = new YuvarlakDugme
             {
-                Text = "Kaydet", Location = new Point(410, 365), Size = new Size(130, 38),
+                Text = ofis == null ? "Ofisi ekle" : "Kaydet", Location = new Point(396, 428), Size = new Size(150, 40), Cursor = Cursors.Hand,
                 BackColor = Tema.Mavi, ForeColor = Color.White, Ikon = IkonTuru.Kaydet
             };
+            geri.FlatAppearance.BorderColor = Tema.Cizgi;
             geri.Click += (gonderen, e) => sayfalar.Back();
             kaydet.Click += (gonderen, e) => FormTools.Run(this, () =>
             {
-                depo.SaveOffice(islemYapan, new Office
+                string bilgi = depo.SaveOffice(islemYapan, new Office
                 {
                     Id = ofis?.Id ?? 0, Name = ad.Text, Address = adres.Text,
                     Phone = telefon.Text, Hours = saatler.Text
                 });
+                if (bilgi != null) FormTools.Inform(this, bilgi); // yeni ofisin personel hesabı
                 sayfalar.Back();
             });
             Controls.Add(geri);
@@ -56,15 +64,14 @@ namespace arackiralamaotomasyonu
         {
             Controls.Add(new Label
             {
-                Text = baslik, Location = new Point(24, y), Size = new Size(516, 20),
-                ForeColor = Tema.Murekkep
+                Text = baslik, Location = new Point(24, y), Size = new Size(522, 20),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Tema.Murekkep, UseMnemonic = false
             });
             var alan = new TextBox
             {
                 AccessibleName = baslik, Text = deger ?? "", MaxLength = sinir, Multiline = birdenCokSatir,
-                Location = new Point(24, y + 22), Size = new Size(516, birdenCokSatir ? 64 : 26)
+                Location = new Point(24, y + 24), Size = new Size(522, birdenCokSatir ? 70 : 32)
             };
-            if (birdenCokSatir) alan.ScrollBars = ScrollBars.Vertical;
             Controls.Add(alan);
             return alan;
         }

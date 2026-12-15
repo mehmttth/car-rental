@@ -20,7 +20,7 @@ namespace arackiralamaotomasyonu
         private static readonly string[] LastNames =
             { "Yılmaz", "Demir", "Şahin", "Çelik", "Aydın", "Öztürk", "Arslan", "Doğan", "Koç", "Kurt" };
 
-        // Görsel sırasına göre: sınıf, vites, yakıt, taban günlük ücret.
+        // Model sırasına göre: sınıf, vites, yakıt, taban günlük ücret.
         private static readonly (int Category, string Transmission, string Fuel, decimal Rate)[] Models =
         {
             (0, "Manuel", "Benzin", 950), (1, "Manuel", "Dizel", 1150), (1, "Otomatik", "Hibrit", 1450),
@@ -48,7 +48,7 @@ namespace arackiralamaotomasyonu
                 ozellikler.Add((ilk + " " + son, epostaAdresi, telefonNo, dogum, ehliyet));
             }
             veri.Members.AddRange(ozellikler.AsParallel().AsOrdered()
-                .Select(s => MakeMember(s.Name, s.Email, s.Phone, s.Birth, s.License, MemberPassword, false)));
+                .Select(s => MakeMember(s.Name, s.Email, s.Phone, s.Birth, s.License, MemberPassword, MemberRole.Customer)));
 
             // Araçlar: mevcut altı aracın yanına rastgele plakalı ek araçlar.
             var plakalar = new HashSet<string>(veri.Vehicles.Select(v => v.Plate.Replace(" ", "")));
@@ -62,16 +62,16 @@ namespace arackiralamaotomasyonu
                 var modelBilgisi = Models[fotograf];
                 veri.Vehicles.Add(new Vehicle
                 {
-                    Id = Guid.NewGuid(), Name = PhotoNames[fotograf], Plate = plaka, Category = Categories[modelBilgisi.Category],
+                    Id = Guid.NewGuid(), Name = ModelNames[fotograf], Plate = plaka, Category = Categories[modelBilgisi.Category],
                     Transmission = modelBilgisi.Transmission, Fuel = modelBilgisi.Fuel, Branch = Branches[subeAdi],
-                    Seats = modelBilgisi.Category == 2 && rastgele.Next(3) == 0 ? 7 : 5,
+                    Seats = 5, // Filodaki modellerin hepsi 5 koltuklu (Duster ve 3008 dahil).
                     DailyRate = modelBilgisi.Rate + rastgele.Next(0, 31) * 10, Photo = fotograf,
                     Status = rastgele.Next(8) == 0 ? FleetStatus.Maintenance : FleetStatus.Available
                 });
             }
 
             // Kiralamalar: her araç için geçmiş iadeler, bazen aktif bir teslim ve ileri tarihli talepler.
-            var musteriler = veri.Members.Where(m => !m.IsAdmin).ToList();
+            var musteriler = veri.Members.Where(m => m.IsCustomer).ToList();
             var demo = musteriler.FirstOrDefault(m => SameEmail(m.Email, DemoMember));
             Member PickCustomer() => demo != null && rastgele.Next(4) == 0 ? demo : musteriler[rastgele.Next(musteriler.Count)];
 

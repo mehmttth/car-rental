@@ -224,10 +224,10 @@ namespace arackiralamaotomasyonu
             ad = ad.Trim();
             epostaAdresi = epostaAdresi.Trim();
             telefonNo = telefonNo.Trim();
+            if (dogum.Date > DateTime.Today.AddYears(-21)) throw new InvalidOperationException("Üyelik için en az 21 yaşında olmalısınız.");
             if (ad.Length < 3) throw new InvalidOperationException("Adınızı ve soyadınızı yazın.");
             ValidateEmail(epostaAdresi);
             ValidatePhone(telefonNo);
-            if (dogum.Date > DateTime.Today.AddYears(-21)) throw new InvalidOperationException("Üyelik için en az 21 yaşında olmalısınız.");
             if (ehliyet.Date < dogum.Date.AddYears(18) || ehliyet.Date > DateTime.Today.AddYears(-2))
                 throw new InvalidOperationException("Ehliyetinizi en az iki yıl önce ve 18 yaşınızı doldurduktan sonra almış olmalısınız.");
             ValidatePassword(parola);
@@ -341,7 +341,7 @@ namespace arackiralamaotomasyonu
                 bool onaylanan = kiralama.Status == RentalStatus.Approved;
                 bool aktif = kiralama.Status == RentalStatus.Active;
                 gerekceMetni = TrimNote(gerekceMetni);
-                if ((sonraki == RentalStatus.Cancelled || sonraki == RentalStatus.Rejected) && gerekceMetni.Length == 0)
+                if ((sonraki == RentalStatus.Approved || sonraki == RentalStatus.Cancelled || sonraki == RentalStatus.Rejected) && gerekceMetni.Length == 0)
                     throw new InvalidOperationException("İşlemin gerekçesini yazın.");
                 if (sonraki == RentalStatus.Cancelled && (bekleyen || onaylanan)) { }
                 else if (gorevli && sonraki == RentalStatus.Rejected && bekleyen) { }
@@ -359,8 +359,7 @@ namespace arackiralamaotomasyonu
                 {
                     ValidateInspection(kontrolKaydi);
                     var onceki = yazici.ReadInspections(kiralama.Id).FirstOrDefault(i => !i.Returning);
-                    if (onceki != null && kontrolKaydi.Odometer < onceki.Odometer)
-                        throw new InvalidOperationException("İade kilometresi teslim kilometresinden küçük olamaz.");
+                    ValidateReturnMileage(onceki?.Odometer, kontrolKaydi.Odometer);
                     yazici.InsertInspection(kiralama.Id, islemYapan, true, kontrolKaydi);
                     kiralama.ReturnedAt = DateTime.Now;
                     kiralama.LateFee += LateDays(kiralama.End, kiralama.ReturnedAt.Value.Date) * kiralama.LateDailyRate;
@@ -372,6 +371,12 @@ namespace arackiralamaotomasyonu
                 yazici.RentalEvent(kiralama.Id, islemYapan, FormTools.RentalLabel(sonraki), gerekceMetni);
                 return true;
             });
+        }
+
+        internal static void ValidateReturnMileage(int? teslimKm, int iadeKm)
+        {
+            if (teslimKm.HasValue && iadeKm < teslimKm.Value)
+                throw new InvalidOperationException("İade kilometresi teslim kilometresinden küçük olamaz.");
         }
 
         internal List<Office> Offices(Guid islemYapan) => veritabani.Read((veri) =>

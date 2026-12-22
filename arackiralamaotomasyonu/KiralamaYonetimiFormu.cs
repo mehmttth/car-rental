@@ -104,18 +104,7 @@ namespace arackiralamaotomasyonu
             FormTools.Run(this, () => sayfalar.OpenDetail(new KiralamaDetayFormu(depo.GetDetails(yonetici.Id, kiralama.Id), sayfalar)));
         }
 
-        private void onayButton_Click(object gonderen, EventArgs e)
-        {
-            var kiralama = FormTools.Selected<Rental>(kiralamaGrid);
-            if (kiralama == null || !FormTools.Confirm(this, kiralama.Code + " · " + kiralama.VehicleName + "\n" +
-                MemberName(kiralama.MemberId) + " için bu talep onaylansın mı?")) return;
-            FormTools.Run(this, () =>
-            {
-                depo.ChangeRental(yonetici.Id, kiralama.Id, RentalStatus.Approved);
-                RefreshPage();
-                sayfalar.NotifyRefreshed();
-            });
-        }
+        private void onayButton_Click(object gonderen, EventArgs e) => OpenReason(RentalStatus.Approved);
         private void retButton_Click(object gonderen, EventArgs e) => OpenReason(RentalStatus.Rejected);
         private void teslimButton_Click(object gonderen, EventArgs e) => OpenInspection(false);
         private void iadeButton_Click(object gonderen, EventArgs e) => OpenInspection(true);
@@ -124,7 +113,16 @@ namespace arackiralamaotomasyonu
         private void OpenReason(RentalStatus durum)
         {
             var kiralama = FormTools.Selected<Rental>(kiralamaGrid);
-            if (kiralama != null) sayfalar.OpenDetail(new KiralamaGerekceFormu(depo, yonetici.Id, kiralama, durum, sayfalar));
+            if (kiralama == null) return;
+            var form = new KiralamaGerekceFormu(depo, yonetici.Id, kiralama, durum, sayfalar);
+            form.Onaylandi += () =>
+            {
+                // Bekleyenler filtresi, teslim edilecek kaydı gizlemesin.
+                durumCombo.SelectedIndexChanged -= durumCombo_SelectedIndexChanged;
+                durumCombo.SelectedIndex = 0;
+                durumCombo.SelectedIndexChanged += durumCombo_SelectedIndexChanged;
+            };
+            sayfalar.OpenDetail(form);
         }
 
         private void OpenInspection(bool iadeMi)

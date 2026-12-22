@@ -4,7 +4,7 @@ Veriler PostgreSQL'de, **`driveflow`** şemasında tutulur. PostgreSQL 13+ ve `b
 
 ## Kurulu veritabanı
 
-Bu bilgisayarda uygulama, ilk açılışta PostgreSQL 18 ile kendine ait bir veritabanı kurar:
+Uygulama, bağlantı ayarı olmayan bir bilgisayarda ilk açılışta kendine ait bir veritabanı kurar:
 
 | | |
 | --- | --- |
@@ -16,12 +16,14 @@ Bu bilgisayarda uygulama, ilk açılışta PostgreSQL 18 ile kendine ait bir ver
 | Kodlama | UTF8 |
 | Bağlantı bilgisi | `%LOCALAPPDATA%\DriveFlow\postgresql.dpapi` (uygulama rolü) ve `postgresql-owner.dpapi` (şema sahibi); ikisi de Windows hesabına bağlı şifreli |
 
-- Sunucu kapalıysa uygulama açılırken kendisi başlatır.
+- Sunucu kapalıysa uygulama açılırken kendisi başlatır (`postgresql-server.txt` varsa).
 - Sürüm 11 öncesi kurulumlarda veritabanının sahibi `driveflow_app` idi. Uygulama ilk açılışta `driveflow_owner` rolünü açar ve sahipliği ona devreder (`YerelPostgresKurulumu.SahipRolunuAyir`).
 - Kurulumu yapan kod `YerelPostgresKurulumu.cs` dosyasında. Aynı işi `Database\kurulum.ps1` betiği de yapar; `-Sifirla` anahtarı veritabanını silip baştan kurar.
 - İlk kurulumda rastgele örnek veri eklenir. Bir örnek kurulumda tablolardaki kayıt sayıları şöyleydi: **10 üye, 18 araç, 186 kiralama**. Kiralamaların çoğu iade edilmiş, bir kısmı aktif, bekleyen veya iptal durumunda.
 
-**pgAdmin ile açmak:** Sunucu `127.0.0.1`, port `55432`, kullanıcı `driveflow_app`. Parolayı PowerShell'de şu komutla görebilirsiniz:
+**Geliştirme bilgisayarında (22 Aralık 2026'dan beri)** veritabanı, pgAdmin'de görünen asıl PostgreSQL 18 servisindedir: `127.0.0.1:5432`, veritabanı `driveflow`. Tablolar **PostgreSQL 18 → Databases → driveflow → Schemas → driveflow → Tables** altındadır. Roller, şema ve sorgular aynıdır; yalnız bağlantı ayarı değişti. Sunucuyu uygulama değil Windows hizmeti (`postgresql-x64-18`) başlatır. `postgresql-server.txt` bulunmadığı için `kurulum.ps1` bu kurulumda hiçbir şeyi değiştirmez.
+
+**Uygulamanın kendi kurduğu sunucuyu pgAdmin ile açmak:** Sunucu `127.0.0.1`, port `55432`, kullanıcı `driveflow_app`. Parolayı PowerShell'de şu komutla görebilirsiniz:
 
 ```powershell
 Add-Type -AssemblyName System.Security

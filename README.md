@@ -56,7 +56,7 @@ C# WinForms (.NET Framework 4.7.2) ile yazıldı, veriler PostgreSQL'de tutuluyo
 | Veri klasörü | `%LOCALAPPDATA%\DriveFlow\pgdata` |
 | Bağlantı bilgisi | `%LOCALAPPDATA%\DriveFlow\postgresql.dpapi` (Windows hesabına bağlı, şifreli) |
 
-Bilgisayardaki asıl PostgreSQL servisine (5432) dokunulmaz.
+İlk kurulum bilgisayardaki asıl PostgreSQL servisine (5432) dokunmaz. Veritabanı sonradan o servise de taşınabilir; kod ve sorgular değişmez, yalnız bağlantı ayarı değişir.
 
 **Başka bir PostgreSQL sunucusu kullanmak için** `DRIVEFLOW_PG_CONNECTION` ortam değişkenine bağlantı metnini yazmanız yeterli:
 ```

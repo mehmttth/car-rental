@@ -125,7 +125,7 @@ Konuşma notu: Bu sorulara kısa cevabım şu: veritabanı PostgreSQL olmak zoru
 ## Slayt 11 — Sık Sorulan Sorular (2)
 
 - **Parolalar nasıl saklanıyor?** Tuzlu PBKDF2-SHA256 (600.000 tur) özeti olarak; parolanın kendisi hiçbir yerde tutulmuyor.
-- **Veritabanını kim kuruyor?** Bilgisayarda PostgreSQL kuruluysa uygulama ilk açılışta 127.0.0.1:55432 üzerinde kendine ait bir sunucu kuruyor; şemayı ve örnek verileri de kendisi ekliyor. Aynı işi `Database\kurulum.ps1` de yapıyor.
+- **Veritabanını kim kuruyor?** Bilgisayarda PostgreSQL kuruluysa uygulama ilk açılışta 127.0.0.1:55432 üzerinde kendine ait bir sunucu kuruyor; şemayı ve örnek verileri de kendisi ekliyor. Aynı işi `Database\kurulum.ps1` de yapıyor. Geliştirme bilgisayarında veritabanı pgAdmin'deki PostgreSQL 18 sunucusunda (127.0.0.1:5432) duruyor.
 - **Ödeme gerçek mi?** Hayır, ödeme ve depozito yalnızca kayıt olarak tutuluyor (simülasyon); bir ödeme sistemine bağlı değil.
 - **Mevcut veriler güncellemede kayboluyor mu?** Hayır; `kurulum` tablosu hangi şema sürümünün uygulandığını tutuyor ve yeni sütunlar mevcut kayıtlar korunarak ekleniyor.
 

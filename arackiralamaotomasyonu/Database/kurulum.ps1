@@ -31,6 +31,13 @@ function Koru([string]$metin) {
         [Text.Encoding]::UTF8.GetBytes($metin), $null, 'CurrentUser'))
 }
 
+# Baglanti ayari var ama yerel sunucu kaydi yoksa veritabani baska bir sunucuya tasinmistir (or. PostgreSQL servisi, 5432).
+# Bu durumda -Sifirla dahil hicbir sey yapilmaz; yoksa uygulamanin baglantisi silinir.
+if ((Test-Path $baglantiDosyasi) -and -not (Test-Path $sunucuDosyasi)) {
+    Write-Host 'DriveFlow baska bir PostgreSQL sunucusuna bagli. Hicbir sey degistirilmedi.'
+    exit 0
+}
+
 if ($Sifirla -and (Test-Path $veriKlasoru)) {
     & $pgCtl -D $veriKlasoru stop -m fast 2>$null | Out-Null
     Start-Sleep -Seconds 1

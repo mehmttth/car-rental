@@ -39,7 +39,7 @@ namespace arackiralamaotomasyonu
 
             string ayarlar = Path.Combine(LocalSettingsFolder, "postgresql.dpapi");
             if (!File.Exists(ayarlar) && !YerelPostgresKurulumu.Calistir(LocalSettingsFolder))
-                throw new InvalidOperationException("PostgreSQL bağlantısı ayarlanmamış. BASLANGIC.md dosyasındaki veritabanı kurulum adımlarını izleyin.");
+                throw new InvalidOperationException("PostgreSQL bağlantısı ayarlanmamış. Belgeler\\VeritabaniSemasi.md dosyasındaki bağlantı adımlarını izleyin.");
 
             string baglantiBilgisi = Encoding.UTF8.GetString(ProtectedData.Unprotect(
                 Convert.FromBase64String(File.ReadAllText(ayarlar).Trim()), null, DataProtectionScope.CurrentUser));

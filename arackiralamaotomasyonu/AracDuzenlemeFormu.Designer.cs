@@ -68,7 +68,7 @@ namespace arackiralamaotomasyonu
             // 
             this.aciklama.Location = new Point(23, 57);
             this.aciklama.Name = "aciklama";
-            this.aciklama.Size = new Size(548, 24);
+            this.aciklama.Size = new Size(834, 24);
             this.aciklama.Text = "Aracın katalog ve filo bilgilerini düzenleyin.";
             this.aciklama.AutoEllipsis = true;
             this.aciklama.BackColor = Color.Transparent;
@@ -130,7 +130,7 @@ namespace arackiralamaotomasyonu
             // 
             // sinifComboEtiket
             // 
-            this.sinifComboEtiket.Location = new Point(22, 164);
+            this.sinifComboEtiket.Location = new Point(592, 100);
             this.sinifComboEtiket.Name = "sinifComboEtiket";
             this.sinifComboEtiket.Size = new Size(264, 20);
             this.sinifComboEtiket.Text = "Araç sınıfı";
@@ -144,7 +144,7 @@ namespace arackiralamaotomasyonu
             // 
             // sinifCombo
             // 
-            this.sinifCombo.Location = new Point(22, 187);
+            this.sinifCombo.Location = new Point(592, 123);
             this.sinifCombo.Name = "sinifCombo";
             this.sinifCombo.Size = new Size(264, 30);
             this.sinifCombo.AccessibleName = "Araç sınıfı";
@@ -154,7 +154,7 @@ namespace arackiralamaotomasyonu
             // 
             // subeComboEtiket
             // 
-            this.subeComboEtiket.Location = new Point(307, 164);
+            this.subeComboEtiket.Location = new Point(22, 164);
             this.subeComboEtiket.Name = "subeComboEtiket";
             this.subeComboEtiket.Size = new Size(264, 20);
             this.subeComboEtiket.Text = "Şube";
@@ -168,7 +168,7 @@ namespace arackiralamaotomasyonu
             // 
             // subeCombo
             // 
-            this.subeCombo.Location = new Point(307, 187);
+            this.subeCombo.Location = new Point(22, 187);
             this.subeCombo.Name = "subeCombo";
             this.subeCombo.Size = new Size(264, 30);
             this.subeCombo.AccessibleName = "Şube";
@@ -178,7 +178,7 @@ namespace arackiralamaotomasyonu
             // 
             // vitesComboEtiket
             // 
-            this.vitesComboEtiket.Location = new Point(22, 228);
+            this.vitesComboEtiket.Location = new Point(307, 164);
             this.vitesComboEtiket.Name = "vitesComboEtiket";
             this.vitesComboEtiket.Size = new Size(264, 20);
             this.vitesComboEtiket.Text = "Vites";
@@ -192,7 +192,7 @@ namespace arackiralamaotomasyonu
             // 
             // vitesCombo
             // 
-            this.vitesCombo.Location = new Point(22, 251);
+            this.vitesCombo.Location = new Point(307, 187);
             this.vitesCombo.Name = "vitesCombo";
             this.vitesCombo.Size = new Size(264, 30);
             this.vitesCombo.AccessibleName = "Vites";
@@ -202,7 +202,7 @@ namespace arackiralamaotomasyonu
             // 
             // yakitComboEtiket
             // 
-            this.yakitComboEtiket.Location = new Point(307, 228);
+            this.yakitComboEtiket.Location = new Point(592, 164);
             this.yakitComboEtiket.Name = "yakitComboEtiket";
             this.yakitComboEtiket.Size = new Size(264, 20);
             this.yakitComboEtiket.Text = "Yakıt";
@@ -216,7 +216,7 @@ namespace arackiralamaotomasyonu
             // 
             // yakitCombo
             // 
-            this.yakitCombo.Location = new Point(307, 251);
+            this.yakitCombo.Location = new Point(592, 187);
             this.yakitCombo.Name = "yakitCombo";
             this.yakitCombo.Size = new Size(264, 30);
             this.yakitCombo.AccessibleName = "Yakıt";
@@ -226,7 +226,7 @@ namespace arackiralamaotomasyonu
             // 
             // koltukSayiEtiket
             // 
-            this.koltukSayiEtiket.Location = new Point(22, 292);
+            this.koltukSayiEtiket.Location = new Point(22, 228);
             this.koltukSayiEtiket.Name = "koltukSayiEtiket";
             this.koltukSayiEtiket.Size = new Size(264, 20);
             this.koltukSayiEtiket.Text = "Koltuk sayısı";
@@ -240,7 +240,7 @@ namespace arackiralamaotomasyonu
             // 
             // koltukSayi
             // 
-            this.koltukSayi.Location = new Point(22, 315);
+            this.koltukSayi.Location = new Point(22, 251);
             this.koltukSayi.Name = "koltukSayi";
             this.koltukSayi.Size = new Size(264, 30);
             this.koltukSayi.AccessibleName = "Koltuk sayısı";
@@ -253,7 +253,7 @@ namespace arackiralamaotomasyonu
             // 
             // gunlukUcretEtiket
             // 
-            this.gunlukUcretEtiket.Location = new Point(307, 292);
+            this.gunlukUcretEtiket.Location = new Point(307, 228);
             this.gunlukUcretEtiket.Name = "gunlukUcretEtiket";
             this.gunlukUcretEtiket.Size = new Size(264, 20);
             this.gunlukUcretEtiket.Text = "Günlük ücret (₺)";
@@ -267,7 +267,7 @@ namespace arackiralamaotomasyonu
             // 
             // gunlukUcret
             // 
-            this.gunlukUcret.Location = new Point(307, 315);
+            this.gunlukUcret.Location = new Point(307, 251);
             this.gunlukUcret.Name = "gunlukUcret";
             this.gunlukUcret.Size = new Size(264, 30);
             this.gunlukUcret.AccessibleName = "Günlük ücret (₺)";
@@ -281,7 +281,7 @@ namespace arackiralamaotomasyonu
             // 
             // gorselComboEtiket
             // 
-            this.gorselComboEtiket.Location = new Point(22, 356);
+            this.gorselComboEtiket.Location = new Point(22, 318);
             this.gorselComboEtiket.Name = "gorselComboEtiket";
             this.gorselComboEtiket.Size = new Size(264, 20);
             this.gorselComboEtiket.Text = "Katalog görseli";
@@ -295,7 +295,7 @@ namespace arackiralamaotomasyonu
             // 
             // gorselCombo
             // 
-            this.gorselCombo.Location = new Point(22, 379);
+            this.gorselCombo.Location = new Point(22, 343);
             this.gorselCombo.Name = "gorselCombo";
             this.gorselCombo.Size = new Size(264, 30);
             this.gorselCombo.AccessibleName = "Katalog görseli";
@@ -305,7 +305,7 @@ namespace arackiralamaotomasyonu
             // 
             // durumComboEtiket
             // 
-            this.durumComboEtiket.Location = new Point(307, 356);
+            this.durumComboEtiket.Location = new Point(592, 228);
             this.durumComboEtiket.Name = "durumComboEtiket";
             this.durumComboEtiket.Size = new Size(264, 20);
             this.durumComboEtiket.Text = "Durum";
@@ -319,20 +319,20 @@ namespace arackiralamaotomasyonu
             // 
             // durumCombo
             // 
-            this.durumCombo.Location = new Point(307, 379);
+            this.durumCombo.Location = new Point(592, 251);
             this.durumCombo.Name = "durumCombo";
             this.durumCombo.Size = new Size(264, 30);
             this.durumCombo.AccessibleName = "Durum";
             this.durumCombo.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point);
             this.durumCombo.DropDownStyle = ComboBoxStyle.DropDownList;
-            this.durumCombo.TabIndex = 21;
+            this.durumCombo.TabIndex = 18;
             // 
             // durumNot
             // 
-            this.durumNot.Location = new Point(23, 422);
+            this.durumNot.Location = new Point(592, 288);
             this.durumNot.Name = "durumNot";
-            this.durumNot.Size = new Size(545, 25);
-            this.durumNot.Text = "Arşivlenen araçlar üye kataloğunda görünmez.";
+            this.durumNot.Size = new Size(264, 25);
+            this.durumNot.Text = "Arşivdeki araçlar katalogda görünmez.";
             this.durumNot.AutoEllipsis = true;
             this.durumNot.BackColor = Color.Transparent;
             this.durumNot.ForeColor = Color.FromArgb(77, 93, 117);
@@ -343,7 +343,7 @@ namespace arackiralamaotomasyonu
             // 
             // geriButton
             // 
-            this.geriButton.Location = new Point(22, 748);
+            this.geriButton.Location = new Point(22, 606);
             this.geriButton.Name = "geriButton";
             this.geriButton.Ikon = arackiralamaotomasyonu.IkonTuru.Iptal;
             this.geriButton.Size = new Size(125, 39);
@@ -356,11 +356,11 @@ namespace arackiralamaotomasyonu
             this.geriButton.Cursor = Cursors.Hand;
             this.geriButton.UseMnemonic = false;
             this.geriButton.UseVisualStyleBackColor = false;
-            this.geriButton.TabIndex = 24;
+            this.geriButton.TabIndex = 28;
             // 
             // kaydetButton
             // 
-            this.kaydetButton.Location = new Point(414, 748);
+            this.kaydetButton.Location = new Point(699, 606);
             this.kaydetButton.Name = "kaydetButton";
             this.kaydetButton.Ikon = arackiralamaotomasyonu.IkonTuru.Kaydet;
             this.kaydetButton.Size = new Size(157, 39);
@@ -373,7 +373,7 @@ namespace arackiralamaotomasyonu
             this.kaydetButton.Cursor = Cursors.Hand;
             this.kaydetButton.UseMnemonic = false;
             this.kaydetButton.UseVisualStyleBackColor = false;
-            this.kaydetButton.TabIndex = 25;
+            this.kaydetButton.TabIndex = 29;
             this.Controls.Add(this.baslik);
             this.Controls.Add(this.aciklama);
             this.Controls.Add(this.adTextEtiket);
@@ -399,36 +399,36 @@ namespace arackiralamaotomasyonu
             this.Controls.Add(this.durumNot);
             this.Controls.Add(new Label
             {
-                Location = new Point(22, 626), Size = new Size(550, 23), Text = "Aylık paket tarifeleri",
+                Location = new Point(22, 486), Size = new Size(834, 23), Text = "Aylık paket tarifeleri",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold), ForeColor = Tema.Murekkep
             });
-            this.aylik1Etiket = new Label { Location = new Point(22, 653), Size = new Size(172, 21), Text = "1–2 ay · TL / ay", Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Tema.Murekkep };
+            this.aylik1Etiket = new Label { Location = new Point(22, 512), Size = new Size(264, 21), Text = "1–2 ay · TL / ay", Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Tema.Murekkep };
             this.aylik1 = new NumericUpDown
             {
-                Location = new Point(22, 675), Size = new Size(172, 26), Maximum = RentalStore.MaxMonthlyRate,
-                DecimalPlaces = 2, ThousandsSeparator = true, AccessibleName = "1–2 aylık paketin aylık ücreti", TabIndex = 21
+                Location = new Point(22, 534), Size = new Size(264, 26), Maximum = RentalStore.MaxMonthlyRate,
+                DecimalPlaces = 2, ThousandsSeparator = true, AccessibleName = "1–2 aylık paketin aylık ücreti", TabIndex = 23
             };
             this.Controls.Add(this.aylik1Etiket);
             this.Controls.Add(this.aylik1);
-            this.aylik3Etiket = new Label { Location = new Point(212, 653), Size = new Size(172, 21), Text = "3–4 ay · TL / ay", Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Tema.Murekkep };
+            this.aylik3Etiket = new Label { Location = new Point(307, 512), Size = new Size(264, 21), Text = "3–4 ay · TL / ay", Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Tema.Murekkep };
             this.aylik3 = new NumericUpDown
             {
-                Location = new Point(212, 675), Size = new Size(172, 26), Maximum = RentalStore.MaxMonthlyRate,
-                DecimalPlaces = 2, ThousandsSeparator = true, AccessibleName = "3–4 aylık paketin aylık ücreti", TabIndex = 22
+                Location = new Point(307, 534), Size = new Size(264, 26), Maximum = RentalStore.MaxMonthlyRate,
+                DecimalPlaces = 2, ThousandsSeparator = true, AccessibleName = "3–4 aylık paketin aylık ücreti", TabIndex = 24
             };
             this.Controls.Add(this.aylik3Etiket);
             this.Controls.Add(this.aylik3);
-            this.aylik5Etiket = new Label { Location = new Point(402, 653), Size = new Size(172, 21), Text = "5–6 ay · TL / ay", Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Tema.Murekkep };
+            this.aylik5Etiket = new Label { Location = new Point(592, 512), Size = new Size(264, 21), Text = "5–6 ay · TL / ay", Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Tema.Murekkep };
             this.aylik5 = new NumericUpDown
             {
-                Location = new Point(402, 675), Size = new Size(172, 26), Maximum = RentalStore.MaxMonthlyRate,
-                DecimalPlaces = 2, ThousandsSeparator = true, AccessibleName = "5–6 aylık paketin aylık ücreti", TabIndex = 23
+                Location = new Point(592, 534), Size = new Size(264, 26), Maximum = RentalStore.MaxMonthlyRate,
+                DecimalPlaces = 2, ThousandsSeparator = true, AccessibleName = "5–6 aylık paketin aylık ücreti", TabIndex = 25
             };
             this.Controls.Add(this.aylik5Etiket);
             this.Controls.Add(this.aylik5);
             this.tarifeIpucu = new Label
             {
-                Location = new Point(22, 707), Size = new Size(550, 23), ForeColor = Tema.Soluk
+                Location = new Point(22, 570), Size = new Size(834, 23), ForeColor = Tema.Soluk
             };
             this.Controls.Add(this.tarifeIpucu);
             this.Controls.Add(this.geriButton);
@@ -439,9 +439,9 @@ namespace arackiralamaotomasyonu
             this.AutoScaleDimensions = new SizeF(96F, 96F);
             this.AutoScaleMode = AutoScaleMode.Dpi;
             this.AutoScroll = true;
-            this.AutoScrollMinSize = new Size(0, 812);
+            this.AutoScrollMinSize = new Size(878, 664);
             this.BackColor = Color.White;
-            this.ClientSize = new Size(595, 812);
+            this.ClientSize = new Size(878, 664);
             this.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
@@ -457,8 +457,8 @@ namespace arackiralamaotomasyonu
             ((ISupportInitialize)(this.koltukSayi)).EndInit();
             ((ISupportInitialize)(this.gunlukUcret)).EndInit();
             this.fotoEtiket = new Label();
-            this.fotoEtiket.Location = new Point(22, 447);
-            this.fotoEtiket.Size = new Size(252, 24);
+            this.fotoEtiket.Location = new Point(307, 318);
+            this.fotoEtiket.Size = new Size(252, 20);
             this.fotoEtiket.Name = "fotoEtiket";
             this.fotoEtiket.Text = "Araç fotoğrafı";
             this.fotoEtiket.ForeColor = Color.FromArgb(15, 27, 45);
@@ -466,8 +466,9 @@ namespace arackiralamaotomasyonu
             this.fotoEtiket.TextAlign = ContentAlignment.MiddleLeft;
             this.Controls.Add(this.fotoEtiket);
             this.fotoSecButton = new YuvarlakDugme();
-            this.fotoSecButton.Location = new Point(22, 475);
+            this.fotoSecButton.Location = new Point(307, 340);
             this.fotoSecButton.Size = new Size(128, 38);
+            this.fotoSecButton.TabIndex = 20;
             this.fotoSecButton.Name = "fotoSecButton";
             this.fotoSecButton.Ikon = arackiralamaotomasyonu.IkonTuru.Fotograf;
             this.fotoSecButton.Text = "Fotoğraf seç";
@@ -480,8 +481,9 @@ namespace arackiralamaotomasyonu
             this.Controls.Add(this.fotoSecButton);
             this.fotoSecButton.Click += new System.EventHandler(this.fotoSecButton_Click);
             this.fotoKaldirButton = new YuvarlakDugme();
-            this.fotoKaldirButton.Location = new Point(155, 475);
+            this.fotoKaldirButton.Location = new Point(440, 340);
             this.fotoKaldirButton.Size = new Size(142, 38);
+            this.fotoKaldirButton.TabIndex = 21;
             this.fotoKaldirButton.Name = "fotoKaldirButton";
             this.fotoKaldirButton.Ikon = arackiralamaotomasyonu.IkonTuru.Sil;
             this.fotoKaldirButton.Text = "Yüklemeyi kaldır";
@@ -494,7 +496,7 @@ namespace arackiralamaotomasyonu
             this.Controls.Add(this.fotoKaldirButton);
             this.fotoKaldirButton.Click += new System.EventHandler(this.fotoKaldirButton_Click);
             this.fotoDurum = new Label();
-            this.fotoDurum.Location = new Point(307, 475);
+            this.fotoDurum.Location = new Point(592, 340);
             this.fotoDurum.Size = new Size(264, 38);
             this.fotoDurum.Name = "fotoDurum";
             this.fotoDurum.Text = "Hazır katalog görseli kullanılıyor.";
@@ -503,8 +505,8 @@ namespace arackiralamaotomasyonu
             this.fotoDurum.TextAlign = ContentAlignment.MiddleLeft;
             this.Controls.Add(this.fotoDurum);
             this.bakimEtiket = new Label();
-            this.bakimEtiket.Location = new Point(22, 528);
-            this.bakimEtiket.Size = new Size(548, 24);
+            this.bakimEtiket.Location = new Point(22, 388);
+            this.bakimEtiket.Size = new Size(834, 24);
             this.bakimEtiket.Name = "bakimEtiket";
             this.bakimEtiket.Text = "Bakım / durum değişikliği gerekçesi";
             this.bakimEtiket.ForeColor = Color.FromArgb(15, 27, 45);
@@ -512,8 +514,9 @@ namespace arackiralamaotomasyonu
             this.bakimEtiket.TextAlign = ContentAlignment.MiddleLeft;
             this.Controls.Add(this.bakimEtiket);
             this.bakimNot = new TextBox();
-            this.bakimNot.Location = new Point(22, 558);
-            this.bakimNot.Size = new Size(549, 66);
+            this.bakimNot.Location = new Point(22, 414);
+            this.bakimNot.Size = new Size(834, 60);
+            this.bakimNot.TabIndex = 22;
             this.bakimNot.Name = "bakimNot";
             this.bakimNot.Multiline = true;
             this.bakimNot.MaxLength = 500;

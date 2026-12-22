@@ -162,6 +162,11 @@ namespace arackiralamaotomasyonu
             sayi.Bounds = new Rectangle(8, Math.Max(1, (kutu.Height - sayi.Height) / 2), Math.Max(10, kutu.Width - 12), sayi.Height);
             sayi.TabIndex = 0;
             if (sayi.Enabled) GirdiOdagi(kutu, sayi);
+            // İlk tıklamada imleç yerleştikten sonra seç. Sonraki tıklamalar tek haneyi düzenleyebilir.
+            sayi.Enter += (gonderen, e) => sayi.BeginInvoke((Action)(() =>
+            {
+                if (sayi.ContainsFocus) sayi.Select(0, sayi.Text.Length);
+            }));
         }
 
         /// <summary>Tabloları paletle uyumlu hale getirir: düz başlık, ince çizgiler, mavi seçim.</summary>

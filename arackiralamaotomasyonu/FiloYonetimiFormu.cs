@@ -36,11 +36,22 @@ namespace arackiralamaotomasyonu
             FormTools.Run(this, () =>
             {
                 var veri = depo.View(yonetici.Id);
+                var seciliId = FormTools.Selected<Vehicle>(filoGrid)?.Id;
+                int ilkSatir = filoGrid.FirstDisplayedScrollingRowIndex;
                 filoGrid.Rows.Clear();
                 foreach (var otomobil in veri.Vehicles.OrderBy(v => v.Status).ThenBy(v => v.Name))
                 {
                     FormTools.AddRow(filoGrid, otomobil, otomobil.Name, otomobil.Plate, otomobil.Category, otomobil.Branch,
                         FormTools.Money(otomobil.DailyRate), FormTools.FleetLabel(otomobil.Status));
+                }
+                var secili = filoGrid.Rows.Cast<DataGridViewRow>()
+                    .FirstOrDefault(satir => ((Vehicle)satir.Tag).Id == seciliId);
+                if (secili != null)
+                {
+                    if (ilkSatir >= 0 && ilkSatir < filoGrid.Rows.Count)
+                        filoGrid.FirstDisplayedScrollingRowIndex = ilkSatir;
+                    // Durum değişince araç farklı bir satıra sıralanabilir.
+                    filoGrid.CurrentCell = secili.Cells[0];
                 }
                 UpdateActions();
             });

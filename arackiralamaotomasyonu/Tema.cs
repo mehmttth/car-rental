@@ -162,11 +162,21 @@ namespace arackiralamaotomasyonu
             sayi.Bounds = new Rectangle(8, Math.Max(1, (kutu.Height - sayi.Height) / 2), Math.Max(10, kutu.Width - 12), sayi.Height);
             sayi.TabIndex = 0;
             if (sayi.Enabled) GirdiOdagi(kutu, sayi);
-            // İlk tıklamada imleç yerleştikten sonra seç. Sonraki tıklamalar tek haneyi düzenleyebilir.
-            sayi.Enter += (gonderen, e) => sayi.BeginInvoke((Action)(() =>
+            // Fare basılıyken yapılan seçim, imleç hareketiyle değişebilir.
+            // İlk tıklamanın bitmesini bekle, sonraki tıklamalarda imleci serbest bırak.
+            bool ilkTiklama = false;
+            sayi.Enter += (gonderen, e) =>
             {
-                if (sayi.ContainsFocus) sayi.Select(0, sayi.Text.Length);
-            }));
+                ilkTiklama = Control.MouseButtons == MouseButtons.Left;
+                if (!ilkTiklama) sayi.Select(0, sayi.Text.Length);
+            };
+            sayi.MouseUp += (gonderen, e) =>
+            {
+                if (!ilkTiklama || e.Button != MouseButtons.Left) return;
+                ilkTiklama = false;
+                sayi.Select(0, sayi.Text.Length);
+            };
+            sayi.Leave += (gonderen, e) => ilkTiklama = false;
         }
 
         /// <summary>Tabloları paletle uyumlu hale getirir: düz başlık, ince çizgiler, mavi seçim.</summary>

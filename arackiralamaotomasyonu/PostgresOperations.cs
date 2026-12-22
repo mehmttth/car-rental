@@ -90,6 +90,10 @@ namespace arackiralamaotomasyonu
                     kilit_bitis=NULL,sifirlama_ozeti=NULL,sifirlama_bitis=NULL WHERE id=@id",
                     Id(kimlik), Text("salt", tuz), Text("hash", ozetDegeri));
 
+            internal void SaveEmail(Guid kimlik, string eposta)
+                => Change("UPDATE driveflow.uyeler SET eposta=@email, eposta_anahtari=@key WHERE id=@id",
+                    Id(kimlik), Text("email", eposta), Text("key", eposta.ToUpperInvariant()));
+
             internal void SavePhone(Guid kimlik, string telefonNo)
                 => Change("UPDATE driveflow.uyeler SET telefon=@phone WHERE id=@id", Id(kimlik), Text("phone", telefonNo));
 

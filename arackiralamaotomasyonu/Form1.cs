@@ -34,9 +34,15 @@ namespace arackiralamaotomasyonu
             baslikCubugu = new BaslikCubugu(this);
             Controls.Add(baslikCubugu);
             Motion.FadeInOnShow(this);
+            Disposed += (gonderen, e) => personelMenusu.Dispose();
         }
 
         private readonly BaslikCubugu baslikCubugu;
+        private readonly ContextMenuStrip personelMenusu = new ContextMenuStrip
+        {
+            ShowImageMargin = false, Font = new Font("Segoe UI", 10F), BackColor = Color.White,
+            ForeColor = Tema.Murekkep, AccessibleName = "Personel girişi için ofis seçin"
+        };
 
         // Kenarlıksız pencere: görev çubuğundan küçültme/geri getirme ve sağ tık menüsü için sistem stilleri,
         // ayrıca pencere gölgesi.
@@ -70,7 +76,17 @@ namespace arackiralamaotomasyonu
         private void girisButton_Click(object gonderen, EventArgs e) => SignIn(epostaText.Text, parolaText.Text);
         private void uyeDemoButton_Click(object gonderen, EventArgs e) => SignIn(RentalStore.DemoMember, RentalStore.MemberPassword);
         private void adminDemoButton_Click(object gonderen, EventArgs e) => SignIn(RentalStore.DemoAdmin, RentalStore.AdminPassword);
-        private void personelDemoButton_Click(object gonderen, EventArgs e) => SignIn(RentalStore.DemoStaff, RentalStore.StaffPassword);
+        // Personel düğmesi önce ofisi sorar; seçilen ofisin demo personeliyle giriş yapılır.
+        private void personelDemoButton_Click(object gonderen, EventArgs e) => FormTools.Run(this, () =>
+        {
+            var hesaplar = depo.DemoStaffAccounts();
+            if (hesaplar.Count == 0) throw new InvalidOperationException("Etkin demo personel hesabı bulunamadı.");
+            personelMenusu.Items.Clear();
+            foreach (var hesap in hesaplar)
+                personelMenusu.Items.Add(new ToolStripMenuItem(hesap.Office.Replace("&", "&&"), null,
+                    (oge, olay) => SignIn(hesap.Email, RentalStore.StaffPassword)) { Padding = new Padding(4, 6, 4, 6) });
+            personelMenusu.Show(personelDemoButton, new Point(0, -4), ToolStripDropDownDirection.AboveRight);
+        });
         private void parolaGoster_CheckedChanged(object gonderen, EventArgs e) => parolaText.UseSystemPasswordChar = !parolaGoster.Checked;
 
         private void SignIn(string epostaAdresi, string parola)

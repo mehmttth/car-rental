@@ -44,9 +44,7 @@ namespace arackiralamaotomasyonu
         {
             var uye = FormTools.Selected<Member>(uyeGrid);
             durumButton.Enabled = uye != null;
-            kodButton.Enabled = uye != null && !uye.Disabled &&
-                !string.Equals(uye.Email, RentalStore.DemoMember, StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(uye.Email, RentalStore.DemoStaff, StringComparison.OrdinalIgnoreCase);
+            kodButton.Enabled = uye != null && !uye.Disabled && !RentalStore.IsDemoEmail(uye.Email);
             durumButton.Text = uye?.Disabled == true ? "Hesabı etkinleştir" : "Hesabı askıya al";
         }
 

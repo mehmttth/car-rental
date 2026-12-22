@@ -66,12 +66,14 @@ Ayrıntılar [Belgeler/VeritabaniSemasi.md](Belgeler/VeritabaniSemasi.md) dosyas
 
 ## Demo hesapları
 
-Giriş ekranındaki "Üye", "Personel" ve "Yönetici" düğmeleriyle tek tıkla girilebilir.
+Giriş ekranındaki "Üye", "Personel" ve "Yönetici" düğmeleriyle girilebilir. "Personel" düğmesi önce ofisi sorar.
 
 | Rol | E-posta | Parola |
 |---|---|---|
 | Yönetici | `driveflow.admin@outlook.com` | `DriveFlowAdmin26!` |
-| Personel (Kadıköy ofisi) | `demo.personel@driveflow.local` | `DriveFlowPersonel26!` |
+| Personel (Kadıköy) | `demo.personel@driveflow.local` | `DriveFlowPersonel26!` |
+| Personel (Havalimanı) | `demo.havalimani@driveflow.local` | `DriveFlowPersonel26!` |
+| Personel (Çankaya) | `demo.cankaya@driveflow.local` | `DriveFlowPersonel26!` |
 | Üye | `deniz.kaya@gmail.com` | `DriveFlowUye26!` |
 
 ## Roller

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Threading.Tasks;
 using System.Drawing;
 using System.Globalization;
@@ -58,15 +59,28 @@ namespace arackiralamaotomasyonu
             foreach (var denetim in denetimler) denetim.Enabled = false;
             dugme.Text = beklemeMetni;
             sahip.UseWaitCursor = true;
-            var gorev = Task.Run(arkaPlanIsi);
-            try { await gorev; }
-            catch (Exception) { /* Hata aşağıda Run içinde yeniden fırlatılıp gösterilir. */ }
+            // Hata, arka plan işinin içinde yakalanıp taşınır. Task'a kaçarsa Visual Studio onu "işlenmemiş" sayar
+            // ve mesaj kutusu açılmadan programı durdurur.
+            ExceptionDispatchInfo yakalanan = null;
+            T sonuc = await Task.Run(() =>
+            {
+                try { return arkaPlanIsi(); }
+                catch (Exception hata)
+                {
+                    yakalanan = ExceptionDispatchInfo.Capture(hata);
+                    return default(T);
+                }
+            });
             if (sahip.IsDisposed) return;
             sahip.UseWaitCursor = false;
             dugme.Text = eskiMetin;
             for (int i = 0; i < denetimler.Length; i++)
                 if (!denetimler[i].IsDisposed) denetimler[i].Enabled = eskiDurumlar[i];
-            Run(sahip, () => bitince(gorev.GetAwaiter().GetResult()));
+            Run(sahip, () =>
+            {
+                yakalanan?.Throw();
+                bitince(sonuc);
+            });
         }
 
         internal static void Inform(Form sahip, string mesaj)

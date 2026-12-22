@@ -153,8 +153,12 @@ namespace arackiralamaotomasyonu
     {
         public const string DemoAdmin = "driveflow.admin@outlook.com";
         public const string DemoMember = "deniz.kaya@gmail.com";
-        /// <summary>Kadıköy ofisinin personel hesabı (demo açıkken oluşturulur).</summary>
-        public const string DemoStaff = "demo.personel@driveflow.local";
+        /// <summary>
+        /// Üç başlangıç ofisinin demo personel hesapları; sıra <see cref="Branches"/> ile aynıdır.
+        /// Demo açıkken oluşturulur, hepsinin parolası <see cref="StaffPassword"/>.
+        /// </summary>
+        public static readonly string[] DemoStaff =
+            { "demo.personel@driveflow.local", "demo.havalimani@driveflow.local", "demo.cankaya@driveflow.local" };
         public const string AdminPassword = "DriveFlowAdmin26!";
         public const string MemberPassword = "DriveFlowUye26!";
         public const string StaffPassword = "DriveFlowPersonel26!";
@@ -411,7 +415,7 @@ namespace arackiralamaotomasyonu
                 var personel = veri.Members.FirstOrDefault(m => m.IsStaff && m.OfficeId == ofis.Id);
                 if (personel == null)
                 {
-                    var hesap = CreateStaffAccount(veri, yazici, ofis, demo: false);
+                    var hesap = CreateStaffAccount(veri, yazici, ofis);
                     return "Bu ofis için personel hesabı açıldı: " + hesap.Email +
                         "\r\nGiriş için Üyeler ekranından bu hesaba sıfırlama kodu üretin.";
                 }
@@ -546,21 +550,45 @@ namespace arackiralamaotomasyonu
             Id = uye.Id, Name = uye.Name, Email = uye.Email, Phone = uye.Phone, Role = uye.Role, Disabled = uye.Disabled
         };
 
-        private static bool IsDemoEmail(string epostaAdresi)
-            => SameEmail(DemoAdmin, epostaAdresi) || SameEmail(DemoMember, epostaAdresi) || SameEmail(DemoStaff, epostaAdresi);
+        internal static bool IsDemoEmail(string epostaAdresi)
+            => SameEmail(DemoAdmin, epostaAdresi) || SameEmail(DemoMember, epostaAdresi) || DemoStaff.Any(d => SameEmail(d, epostaAdresi));
 
-        /// <summary>Açılışta, personel hesabı olmayan her aktif ofise bir hesap açar (ör. sürüm 11'e geçişte veya yeni kurulumda).</summary>
+        /// <summary>Giriş ekranındaki personel menüsü: etkin demo personel hesapları ve ofislerinin güncel adları.</summary>
+        internal List<(string Office, string Email)> DemoStaffAccounts() => veritabani.Read(veri => DemoStaff
+            .Select(eposta => veri.Members.FirstOrDefault(m => m.IsStaff && !m.Disabled && SameEmail(m.Email, eposta)))
+            .Where(hesap => hesap != null)
+            .Select(hesap => (Office: StaffOffice(veri, hesap), Email: hesap.Email))
+            .Where(secenek => secenek.Office != null).ToList());
+
+        /// <summary>Başlangıç ofisine verilecek demo e-postası; demo kapalıysa, ofis başka bir ofisse veya hesap zaten varsa null.</summary>
+        private static string DemoEmailToAssign(RentalData veri, Office ofis)
+        {
+            int sira = Array.IndexOf(Branches, ofis.Name);
+            return DemoEnabled && sira >= 0 && !veri.Members.Any(m => SameEmail(m.Email, DemoStaff[sira])) ? DemoStaff[sira] : null;
+        }
+
+        /// <summary>
+        /// Açılışta, personel hesabı olmayan her aktif ofise bir hesap açar (ör. sürüm 11'e geçişte veya yeni kurulumda).
+        /// Demo açıksa başlangıç ofislerinin otomatik açılmış hesapları bir kez demo hesabına çevrilir.
+        /// </summary>
         private void EnsureStaffAccounts()
         {
-            bool eksikVar = veritabani.Read(veri => veri.Offices.Any(o => o.Active && !veri.Members.Any(m => m.IsStaff && m.OfficeId == o.Id)));
+            bool eksikVar = veritabani.Read(veri => veri.Offices.Any(o => o.Active &&
+                (DemoEmailToAssign(veri, o) != null || !veri.Members.Any(m => m.IsStaff && m.OfficeId == o.Id))));
             if (!eksikVar) return;
             veritabani.Write((veri, yazici) =>
             {
                 foreach (var ofis in veri.Offices.Where(o => o.Active).ToList())
                 {
-                    if (veri.Members.Any(m => m.IsStaff && m.OfficeId == ofis.Id)) continue;
-                    bool demo = DemoEnabled && ofis.Name == Branches[0] && !veri.Members.Any(m => SameEmail(m.Email, DemoStaff));
-                    CreateStaffAccount(veri, yazici, ofis, demo);
+                    string demoEposta = DemoEmailToAssign(veri, ofis);
+                    var mevcut = veri.Members.FirstOrDefault(m => m.IsStaff && m.OfficeId == ofis.Id);
+                    if (mevcut == null) CreateStaffAccount(veri, yazici, ofis, demoEposta);
+                    else if (demoEposta != null)
+                    {
+                        WritePassword(yazici, mevcut, StaffPassword);
+                        yazici.SaveEmail(mevcut.Id, demoEposta);
+                        mevcut.Email = demoEposta;
+                    }
                 }
                 return true;
             });
@@ -570,10 +598,10 @@ namespace arackiralamaotomasyonu
         /// Ofise personel hesabı açar. Demo hesap sabit parolayla, diğerleri rastgele parolayla açılır;
         /// yönetici bu hesaplara Üyeler ekranından sıfırlama kodu üreterek giriş verir.
         /// </summary>
-        private static Member CreateStaffAccount(RentalData veri, PostgresDatabase.Writer yazici, Office ofis, bool demo)
+        private static Member CreateStaffAccount(RentalData veri, PostgresDatabase.Writer yazici, Office ofis, string demoEposta = null)
         {
-            string eposta = demo ? DemoStaff : StaffEmail(veri, ofis);
-            string parola = demo ? StaffPassword : RandomPassword();
+            string eposta = demoEposta ?? StaffEmail(veri, ofis);
+            string parola = demoEposta != null ? StaffPassword : RandomPassword();
             var hesap = MakeMember("Personel · " + ofis.Name, eposta, ofis.Phone ?? "", new DateTime(1990, 1, 1), new DateTime(2010, 1, 1),
                 parola, MemberRole.Staff);
             hesap.OfficeId = ofis.Id;

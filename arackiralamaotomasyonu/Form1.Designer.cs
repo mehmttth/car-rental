@@ -320,7 +320,7 @@ namespace arackiralamaotomasyonu
             this.personelDemoButton.Size = new System.Drawing.Size(112, 46);
             this.personelDemoButton.TabIndex = 13;
             this.personelDemoButton.Text = "Personel";
-            this.personelDemoButton.AccessibleName = "Personel demosu (Kadıköy ofisi)";
+            this.personelDemoButton.AccessibleName = "Personel demosu, ofis seçin";
             this.personelDemoButton.UseMnemonic = false;
             this.personelDemoButton.UseVisualStyleBackColor = false;
             this.personelDemoButton.Click += new System.EventHandler(this.personelDemoButton_Click);

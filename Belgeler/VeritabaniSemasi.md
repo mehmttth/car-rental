@@ -109,7 +109,7 @@ Diyagramda yalnızca önemli sütunlar var; tamamı `Database/*.sql` dosyaların
 | `araclar` | Filo | Plaka boşluktan bağımsız tekil. Koltuk 2–9, ücret > 0, fotoğraf en fazla 2 MB. |
 | `kiralamalar` | Talepler ve sözleşmeler | Süre 1–60 gün. Aynı araçta tarihleri çakışan açık kiralama olamaz (aşağıda). |
 | `arac_kontrolleri` | Teslim ve iade tutanakları | Her kiralamada en fazla bir teslim, bir iade. Kilometre, yakıt %, hasar. |
-| `kiralama_gecmisi` | Kiralamadaki her işlem | Onay, ret ve iptalde gerekçe zorunlu. |
+| `kiralama_gecmisi` | Kiralamadaki her işlem | Ret ve iptalde gerekçe zorunlu; onayda istenmez. |
 | `bakim_gecmisi` | Araç durum değişiklikleri | Kim, ne zaman, hangi gerekçeyle. |
 | `kurulum` | Uygulanan şema sürümleri | Sürüm 1–11 birer kez uygulanır. Uygulama rolü bu tabloyu yalnız okuyabilir. |
 

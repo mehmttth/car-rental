@@ -56,7 +56,7 @@ Konuşma notu: Önemli kuralları yalnızca C# kodunda bırakmadık, veritabanı
 
 - Üyelik: en az **21 yaş**, ehliyet en az **2 yıllık** ve 18 yaşından sonra alınmış
 - Kiralama **1–60 gün**, alış tarihi bugün veya ileri bir tarih; tutar = gün × günlük ücret
-- Durum akışı: Onay bekliyor → Onaylandı → Teslim edildi → İade alındı (yan yollar: İptal, Ret); onay, ret ve iptalde gerekçe zorunlu
+- Durum akışı: Onay bekliyor → Onaylandı → Teslim edildi → İade alındı (yan yollar: İptal, Ret); ret ve iptalde gerekçe zorunlu
 - Teslim ve iadede kilometre, yakıt, hasar ve görevli notu; iade kilometresi teslimden küçük olamaz
 - **Gecikme:** planlanan iadeden sonraki her takvim günü için bir günlük ücret; ödeme ve depozito simüle edilerek kaydediliyor
 
@@ -104,7 +104,7 @@ Konuşma notu: Panodaki hiçbir sayı sabit yazılmadı. Hepsi o anki veritaban�
 
 1. **Üye demosu → Araç Kataloğu:** bir araç seç; alış bugün, iade yarın
 2. **Detay ve kirala:** toplam ücreti göster, talebi oluştur; **Kiralamalarım**'da gör
-3. Çıkış → **Yönetici demosu → Kiralama Yönetimi:** gerekçeyle **Onayla**, sonra **Teslim et** ve **İade al** (kilometre, yakıt, hasar, not)
+3. Çıkış → **Yönetici demosu → Kiralama Yönetimi:** **Onayla**, sonra **Teslim et** ve **İade al** (kilometre, yakıt, hasar, not)
 4. **Ödeme / depozito** kaydı → üyeye dön, **Kiralamalarım → Detayları gör:** işlem geçmişi, tahsilat, yazdırılabilir özet
 5. **Filo Yönetimi:** fotoğraf ekle veya aracı gerekçesiyle bakıma al, **Bakım geçmişini gör**; **Raporlar:** şube/tarih filtresi ve CSV dışa aktarma
 

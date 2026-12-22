@@ -26,6 +26,23 @@ namespace arackiralamaotomasyonu
         private readonly Dictionary<WorkspacePage, Button> menuDugmeleri = new Dictionary<WorkspacePage, Button>();
         private Section mevcut;
 
+        /// <summary>Bir sayfa yeni verilerle gösterildiğinde çalışır.</summary>
+        internal event Action Yenilendi;
+        internal void NotifyRefreshed() => Yenilendi?.Invoke();
+
+        internal void SetBadge(WorkspacePage sayfa, int sayi)
+        {
+            if (menuDugmeleri.TryGetValue(sayfa, out var dugme) && dugme is YuvarlakDugme yuvarlak) yuvarlak.Rozet = sayi;
+        }
+
+        /// <summary>Açık sayfayı yeniler; ayrıntı formu açıksa kullanıcının girdiği bilgiler bozulmasın diye dokunmaz.</summary>
+        internal void RefreshCurrent()
+        {
+            if (mevcut == null || mevcut.Detail != null) return;
+            if (mevcut == bolumler[WorkspacePage.Home] || mevcut == bolumler[WorkspacePage.RentalManagement])
+                mevcut.Refresh?.Invoke(mevcut.Root);
+        }
+
         internal WorkspacePages(Form1 pencere)
         {
             this.pencere = pencere;
@@ -174,6 +191,7 @@ namespace arackiralamaotomasyonu
                     mevcut.Refresh?.Invoke(mevcut.Root);
                 }
             });
+            NotifyRefreshed();
         }
 
         private void ShowPage(Form form, Panel yuzey, bool canlandir = true, bool geriye = false)
@@ -219,6 +237,7 @@ namespace arackiralamaotomasyonu
             ShowPage(mevcut.Root, mevcut.RootSurface, geriye: true);
             yuzey.Dispose();
             FormTools.Run(pencere, () => mevcut.Refresh?.Invoke(mevcut.Root));
+            NotifyRefreshed();
         }
 
         /// <summary>

@@ -32,13 +32,16 @@ namespace arackiralamaotomasyonu
 
         private string MemberName(Guid kimlik) => uyeAdlari.TryGetValue(kimlik, out string ad) ? ad : "—";
 
-        internal void ShowOverdue()
+        internal void ShowOverdue() => Filtrele(0, true);
+        internal void ShowPending() => Filtrele((int)RentalStatus.Pending + 1, false);
+
+        private void Filtrele(int durumSirasi, bool geciken)
         {
             durumCombo.SelectedIndexChanged -= durumCombo_SelectedIndexChanged;
             gecikenCheck.CheckedChanged -= filtre_Changed;
             arama.TextChanged -= filtre_Changed;
-            durumCombo.SelectedIndex = 0;
-            gecikenCheck.Checked = true;
+            durumCombo.SelectedIndex = durumSirasi;
+            gecikenCheck.Checked = geciken;
             arama.Clear();
             arama.TextChanged += filtre_Changed;
             gecikenCheck.CheckedChanged += filtre_Changed;
@@ -50,9 +53,13 @@ namespace arackiralamaotomasyonu
             FormTools.Run(this, () =>
             {
                 var veri = depo.View(yonetici.Id);
+                // Yenilemeden sonra seçili kiralama ve kaydırma konumu korunur.
+                var secili = FormTools.Selected<Rental>(kiralamaGrid)?.Id;
+                int ilkSatir = kiralamaGrid.FirstDisplayedScrollingRowIndex;
                 uyeAdlari = veri.Members.ToDictionary(m => m.Id, m => m.Name);
                 kiralamaGrid.Rows.Clear();
-                foreach (var r in veri.Rentals.OrderByDescending(r => r.Start).ThenBy(r => r.VehicleName))
+                foreach (var r in veri.Rentals.OrderBy(r => r.Status == RentalStatus.Pending ? 0 : 1)
+                    .ThenByDescending(r => r.Start).ThenBy(r => r.VehicleName))
                 {
                     if (durumCombo.SelectedIndex > 0 && (int)r.Status != durumCombo.SelectedIndex - 1) continue;
                     int gecikmeli = r.Status == RentalStatus.Active ? RentalStore.LateDays(r.End, DateTime.Today) : 0;
@@ -63,6 +70,13 @@ namespace arackiralamaotomasyonu
                         FormTools.Money(r.Total + RentalStore.EstimatedLateFee(r)),
                         gecikmeli > 0 ? gecikmeli + " gün gecikti" : FormTools.RentalLabel(r.Status));
                 }
+                foreach (DataGridViewRow satir in kiralamaGrid.Rows)
+                    if (secili != null && ((Rental)satir.Tag).Id == secili)
+                    {
+                        kiralamaGrid.CurrentCell = satir.Cells[0];
+                        if (ilkSatir >= 0 && ilkSatir < kiralamaGrid.Rows.Count) kiralamaGrid.FirstDisplayedScrollingRowIndex = ilkSatir;
+                        break;
+                    }
                 sayacEtiket.Text = kiralamaGrid.Rows.Count == 0 ? "Bu görünümde kiralama kaydı yok."
                     : kiralamaGrid.Rows.Count + " kiralama kaydı";
                 UpdateActions();
@@ -90,7 +104,18 @@ namespace arackiralamaotomasyonu
             FormTools.Run(this, () => sayfalar.OpenDetail(new KiralamaDetayFormu(depo.GetDetails(yonetici.Id, kiralama.Id), sayfalar)));
         }
 
-        private void onayButton_Click(object gonderen, EventArgs e) => OpenReason(RentalStatus.Approved);
+        private void onayButton_Click(object gonderen, EventArgs e)
+        {
+            var kiralama = FormTools.Selected<Rental>(kiralamaGrid);
+            if (kiralama == null || !FormTools.Confirm(this, kiralama.Code + " · " + kiralama.VehicleName + "\n" +
+                MemberName(kiralama.MemberId) + " için bu talep onaylansın mı?")) return;
+            FormTools.Run(this, () =>
+            {
+                depo.ChangeRental(yonetici.Id, kiralama.Id, RentalStatus.Approved);
+                RefreshPage();
+                sayfalar.NotifyRefreshed();
+            });
+        }
         private void retButton_Click(object gonderen, EventArgs e) => OpenReason(RentalStatus.Rejected);
         private void teslimButton_Click(object gonderen, EventArgs e) => OpenInspection(false);
         private void iadeButton_Click(object gonderen, EventArgs e) => OpenInspection(true);

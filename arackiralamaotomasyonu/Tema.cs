@@ -350,6 +350,44 @@ namespace arackiralamaotomasyonu
         [DefaultValue(false), Category("Görünüm"), Description("Metni gizleyip yalnızca ikonu ortada gösterir (daraltılmış menü).")]
         public bool SadeceIkon { get => sadeceIkon; set { sadeceIkon = value; Invalidate(); } }
 
+        private int rozet;
+
+        /// <summary>İkonun köşesinde gösterilen sayı (ör. onay bekleyen talepler); 0 ise çizilmez.</summary>
+        [DefaultValue(0), Category("Görünüm")]
+        public int Rozet
+        {
+            get => rozet;
+            set
+            {
+                if (rozet == value) return;
+                rozet = value;
+                AccessibleDescription = value > 0 ? value + " bekleyen" : null;
+                Invalidate();
+            }
+        }
+
+        /// <summary>Rozeti ikonun sağ üst köşesine çizer; sayı büyüdükçe sola uzar, yazının üstüne binmez.</summary>
+        private void RozetCiz(Graphics g, float ikonSagi, Color zemin)
+        {
+            if (rozet <= 0) return;
+            string sayi = rozet > 99 ? "99+" : rozet.ToString();
+            using (var yaziTipi = new Font("Segoe UI", 7F, FontStyle.Bold))
+            {
+                var olcu = TextRenderer.MeasureText(sayi, yaziTipi, Size.Empty, TextFormatFlags.NoPadding);
+                int yukseklik = olcu.Height + 1, genislik = Math.Max(yukseklik, olcu.Width + 6);
+                var alan = new Rectangle((int)ikonSagi + 6 - genislik, 4, genislik, yukseklik);
+                using (var yol = Tema.YuvarlakYol(alan, yukseklik / 2f))
+                using (var firca = new SolidBrush(Tema.Kehribar))
+                using (var halka = new Pen(zemin, 3))
+                {
+                    g.DrawPath(halka, yol);
+                    g.FillPath(firca, yol);
+                }
+                TextRenderer.DrawText(g, sayi, yaziTipi, alan, Tema.Murekkep,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            }
+        }
+
         private bool daireKesimi;
 
         /// <summary>
@@ -422,6 +460,7 @@ namespace arackiralamaotomasyonu
             if (ikonVar && (sadeceIkon || string.IsNullOrEmpty(Text)))
             {
                 Ikonlar.Ciz(g, ikon, new RectangleF(0, 0, Width, Height), yazi, ikonBoyutu);
+                RozetCiz(g, (Width + ikonBoyutu) / 2, dolgu);
                 return;
             }
 
@@ -450,6 +489,7 @@ namespace arackiralamaotomasyonu
             Ikonlar.Ciz(g, ikon, new RectangleF(baslangic, 0, ikonGenisligi, Height), yazi, ikonBoyutu);
             var yaziAlani = new Rectangle(baslangic + ikonGenisligi + aralik, 0, Math.Max(1, metinAlani.Right - (baslangic + ikonGenisligi + aralik)), Height);
             TextRenderer.DrawText(g, Text, Font, yaziAlani, yazi, bayraklar | TextFormatFlags.Left);
+            RozetCiz(g, baslangic + ikonGenisligi, dolgu);
         }
 
         private static TextFormatFlags Hizala(ContentAlignment hiza)

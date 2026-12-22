@@ -20,6 +20,7 @@ C# WinForms (.NET Framework 4.7.2) ile yazıldı, veriler PostgreSQL'de tutuluyo
 - Yönetim özeti: filo, onay bekleyen, teslim edilen, iade alınan sayıları; aylık gelir ve filo durumu grafikleri; gecikmiş iadeler
 - Filo yönetimi: araç ekleme ve düzenleme, araç fotoğrafı, bakım geçmişi
 - Kiralama yönetimi: onaylama, reddetme, teslim etme, iade alma, araç kontrol formu, ödeme ve depozito
+- Yeni talep bildirimi: menüde bekleyen talep sayısı ve yeni talep gelince sağ altta bildirim (personel yalnız kendi ofisininkileri görür)
 - Üye yönetimi: hesabı askıya alma, parola sıfırlama kodu oluşturma
 - Raporlar: tarih, şube ve araca göre filtreli liste, Excel için CSV dışa aktarma
 

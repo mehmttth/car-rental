@@ -19,8 +19,7 @@ namespace arackiralamaotomasyonu
             this.durum = durum;
             this.sayfalar = sayfalar;
             kimlik = kiralama.Id;
-            baslik.Text = durum == RentalStatus.Approved ? "Talebi onayla"
-                : durum == RentalStatus.Rejected ? "Talebi reddet" : "Kiralama kaydını iptal et";
+            baslik.Text = durum == RentalStatus.Rejected ? "Talebi reddet" : "Kiralama kaydını iptal et";
             aciklama.Text = kiralama.Code + " · " + kiralama.VehicleName;
         }
 

@@ -122,6 +122,7 @@ namespace arackiralamaotomasyonu
                 sayfalar.AddPage(WorkspacePage.Offices, () => new OfislerFormu(depo, uye, sayfalar), f => ((OfislerFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.Fleet, () => new FiloYonetimiFormu(depo, uye, sayfalar), f => ((FiloYonetimiFormu)f).RefreshPage());
                 sayfalar.AddPage(WorkspacePage.RentalManagement, () => new KiralamaYonetimiFormu(depo, uye, sayfalar), f => ((KiralamaYonetimiFormu)f).RefreshPage());
+                new TalepBildirimi(depo, uye, sayfalar); // sayfalarla birlikte kapanır
                 if (uye.IsAdmin)
                 {
                     sayfalar.AddPage(WorkspacePage.Members, () => new UyeYonetimiFormu(depo, uye, sayfalar), f => ((UyeYonetimiFormu)f).RefreshPage());

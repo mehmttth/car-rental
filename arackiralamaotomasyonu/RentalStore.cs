@@ -275,6 +275,10 @@ namespace arackiralamaotomasyonu
             });
         }
 
+        /// <summary>Onay bekleyen talepler; personel yalnız kendi ofisininkileri alır.</summary>
+        internal List<Rental> PendingRentals(Guid islemYapan)
+            => View(islemYapan).Rentals.Where(r => r.Status == RentalStatus.Pending).ToList();
+
         public static bool BlocksDates(RentalStatus durum)
         {
             return durum == RentalStatus.Pending || durum == RentalStatus.Approved || durum == RentalStatus.Active;
@@ -337,7 +341,7 @@ namespace arackiralamaotomasyonu
                 bool onaylanan = kiralama.Status == RentalStatus.Approved;
                 bool aktif = kiralama.Status == RentalStatus.Active;
                 gerekceMetni = TrimNote(gerekceMetni);
-                if ((sonraki == RentalStatus.Cancelled || sonraki == RentalStatus.Rejected || sonraki == RentalStatus.Approved) && gerekceMetni.Length == 0)
+                if ((sonraki == RentalStatus.Cancelled || sonraki == RentalStatus.Rejected) && gerekceMetni.Length == 0)
                     throw new InvalidOperationException("İşlemin gerekçesini yazın.");
                 if (sonraki == RentalStatus.Cancelled && (bekleyen || onaylanan)) { }
                 else if (gorevli && sonraki == RentalStatus.Rejected && bekleyen) { }

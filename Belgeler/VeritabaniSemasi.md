@@ -18,10 +18,10 @@ Uygulama, bağlantı ayarı olmayan bir bilgisayarda ilk açılışta kendine ai
 
 - Sunucu kapalıysa uygulama açılırken kendisi başlatır (`postgresql-server.txt` varsa).
 - Sürüm 11 öncesi kurulumlarda veritabanının sahibi `driveflow_app` idi. Uygulama ilk açılışta `driveflow_owner` rolünü açar ve sahipliği ona devreder (`YerelPostgresKurulumu.SahipRolunuAyir`).
-- Kurulumu yapan kod `YerelPostgresKurulumu.cs` dosyasında. Aynı işi `Database\kurulum.ps1` betiği de yapar; `-Sifirla` anahtarı veritabanını silip baştan kurar.
+- Kurulumu yapan kod `YerelPostgresKurulumu.cs` dosyasında.
 - İlk kurulumda rastgele örnek veri eklenir. Bir örnek kurulumda tablolardaki kayıt sayıları şöyleydi: **10 üye, 18 araç, 186 kiralama**. Kiralamaların çoğu iade edilmiş, bir kısmı aktif, bekleyen veya iptal durumunda.
 
-**Geliştirme bilgisayarında (22 Aralık 2026'dan beri)** veritabanı, pgAdmin'de görünen asıl PostgreSQL 18 servisindedir: `127.0.0.1:5432`, veritabanı `driveflow`. Tablolar **PostgreSQL 18 → Databases → driveflow → Schemas → driveflow → Tables** altındadır. Roller, şema ve sorgular aynıdır; yalnız bağlantı ayarı değişti. Sunucuyu uygulama değil Windows hizmeti (`postgresql-x64-18`) başlatır. `postgresql-server.txt` bulunmadığı için `kurulum.ps1` bu kurulumda hiçbir şeyi değiştirmez.
+**Geliştirme bilgisayarında (22 Aralık 2026'dan beri)** veritabanı, pgAdmin'de görünen asıl PostgreSQL 18 servisindedir: `127.0.0.1:5432`, veritabanı `driveflow`. Tablolar **PostgreSQL 18 → Databases → driveflow → Schemas → driveflow → Tables** altındadır. Roller, şema ve sorgular aynıdır; yalnız bağlantı ayarı değişti. Sunucuyu uygulama değil Windows hizmeti (`postgresql-x64-18`) başlatır.
 
 **Uygulamanın kendi kurduğu sunucuyu pgAdmin ile açmak:** Sunucu `127.0.0.1`, port `55432`, kullanıcı `driveflow_app`. Parolayı PowerShell'de şu komutla görebilirsiniz:
 

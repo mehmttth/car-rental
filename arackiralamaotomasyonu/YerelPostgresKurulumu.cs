@@ -13,7 +13,6 @@ namespace arackiralamaotomasyonu
     /// yerel bir veritabanı kümesi oluşturur (127.0.0.1:55432, veritabanı driveflow).
     /// İki rol açılır: driveflow_owner şemanın sahibidir ve yalnız kurulum/güncellemede kullanılır;
     /// driveflow_app uygulamanın günlük bağlantısıdır ve yalnız okuyup yazabilir.
-    /// Database\kurulum.ps1 betiği de aynı işi yapar.
     /// </summary>
     internal static class YerelPostgresKurulumu
     {
